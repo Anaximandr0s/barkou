@@ -4,6 +4,12 @@ Android app for sharing sardine-fishing earnings between the crew.
 Enter the **total amount (DH)** and the **total number of parts**, and the app shows what each sailor gets:
 ¼, ½, 1, 1¼, 1½, 1¾, 2, 2½, 3 and 5 parts, plus the "gâteau des parts" (parts cake).
 
+A bottom menu has three pages:
+- **Équipage**: the crew share calculator above. The value of one part can be edited; the total follows.
+- **Sortie**: fish (boxes × price per box) minus expenses gives what is left, split in three between
+  Patron, Bahria (the fishermen) and Gazoil. Each of the three can be edited; the other two share the rest.
+- **Historique**: saved trips, each with a name or date. Open one to view or edit it, or delete it.
+
 - Works **offline** (no Internet permission).
 - Remembers the last amount and number of parts.
 - Android 5.0 and newer.
@@ -11,7 +17,7 @@ Enter the **total amount (DH)** and the **total number of parts**, and the app s
 ## Project layout
 
 ```
-app/src/main/assets/index.html      ← the whole app screen (HTML/CSS/JS)
+app/src/main/assets/               ← the app screens: index.html, depenses.html, historique.html, nav.css
 app/src/main/java/.../MainActivity.java
 app/src/main/res/                   ← sardine icon, colours, name
 .github/workflows/build-apk.yml     ← builds the APK on GitHub automatically

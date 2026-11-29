@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A3F">
+<title>TARIF IBN MALEK — Historique</title>
+<style>
+  :root {
+    --navy: #0B2A3F; --navy2: #12475F; --teal: #0E6B78; --sea: #E9F1F5;
+    --ink: #0B2A3F; --muted: #4D6B7C; --label: #34566A; --line: #C9D6DF; --red: #B23A2E;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--sea); color: var(--ink); font-family: var(--font); }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 24px; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  header { position: relative; background: var(--navy); color: #fff; padding: 28px 22px 64px; overflow: hidden; }
+  .title { font-weight: 800; font-size: 24px; letter-spacing: 1px; }
+  .subtitle { font-size: 13px; color: #A9C4D3; margin-top: 2px; }
+  .wave { position: absolute; left: 0; bottom: -1px; width: 100%; height: 40px; display: block; }
+
+  #list { margin-top: -36px; position: relative; }
+  .card { background: #fff; border-radius: 20px; margin: 0 16px 14px; padding: 18px 20px; box-shadow: 0 4px 14px rgba(11,42,63,.08); }
+  .card h2 { margin: 0; font-size: 18px; }
+  .card .date { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .line { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--label); padding: 3px 0; }
+  .line .num { color: var(--ink); }
+  .line.minus .num { color: var(--red); }
+  .line.net { border-top: 2px solid var(--line); margin-top: 6px; padding-top: 8px; font-weight: 700; color: var(--ink); }
+  .line.net .num { font-size: 20px; }
+  .figures { margin-top: 12px; }
+  .split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+  .split div { background: var(--sea); border-radius: 10px; padding: 8px; font-size: 12px; color: var(--label); display: flex; flex-direction: column; gap: 2px; }
+  .split .num { font-size: 15px; color: var(--ink); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .actions button { height: 46px; border: 0; border-radius: 12px; font: 600 14px var(--font); cursor: pointer; }
+  .open { background: var(--teal); color: #fff; }
+  .delete { background: var(--sea); color: var(--red); }
+  .delete.confirm { background: var(--red); color: #fff; }
+  .empty { text-align: center; padding: 32px 20px; color: var(--muted); font-size: 15px; }
+  .empty a { display: inline-block; margin-top: 12px; color: var(--teal); font-weight: 700; }
+</style>
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="title">TARIF IBN MALEK</div>
+    <div class="subtitle">Sorties enregistrées</div>
+    <svg class="wave" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C40 6 80 6 120 20 C160 34 200 34 240 20 C280 6 320 6 360 20 C375 25 385 26 390 25 L390 40 L0 40 Z" fill="#E9F1F5"/></svg>
+  </header>
+  <div id="list"></div>
+</div>
+<nav class="tabs">
+  <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Équipage</a>
+  <a href="depenses.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-4 8-5 13-3l5-3-1.5 6 1.5 6-5-3c-5 2-10 1-13-3z"/></svg>Sortie</a>
+  <a href="historique.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Historique</a>
+</nav>
+
+<script>
+(function () {
+  var SORTIES = 'tim_sorties', DRAFT = 'tim_depenses';
+
+  function parse(s) {
+    var n = parseFloat(String(s || '').replace(/\s/g, '').replace(',', '.'));
+    return isFinite(n) ? n : 0;
+  }
+  function fmt(n) {
+    var s = (Math.round(n * 100) / 100).toFixed(2).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return s.join(',');
+  }
+  function fmtDate(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function fishTotal(fish) { return fish.reduce(function (t, f) { return t + parse(f.boxes) * parse(f.price); }, 0); }
+  function expTotal(exp) { return exp.reduce(function (t, e) { return t + e.amount; }, 0); }
+  function newestFirst(a, b) { return a.date === b.date ? (a.id < b.id ? 1 : -1) : (a.date < b.date ? 1 : -1); }
+
+  function load() { try { return JSON.parse(localStorage.getItem(SORTIES)) || []; } catch (e) { return []; } }
+  function store(list) { localStorage.setItem(SORTIES, JSON.stringify(list)); }
+
+  function open(r) {
+    var draft = {
+      fish: r.fish.length ? r.fish : [{ name: '', boxes: '', price: '' }],
+      exp: r.exp, split: r.split, title: r.title, date: r.date, editId: r.id
+    };
+    localStorage.setItem(DRAFT, JSON.stringify(draft));
+    location.href = 'depenses.html';
+  }
+
+  function render() {
+    var list = load().sort(newestFirst), el = document.getElementById('list');
+    if (!list.length) {
+      el.innerHTML = '<div class="card empty">Aucune sortie enregistrée.<br><a href="depenses.html">Saisir une sortie</a></div>';
+      return;
+    }
+    el.innerHTML = '';
+    list.forEach(function (r) {
+      var f = fishTotal(r.fish), e = expTotal(r.exp);
+      var card = document.createElement('section');
+      card.className = 'card';
+      card.innerHTML =
+        '<h2>' + esc(r.title || 'Sortie du ' + fmtDate(r.date)) + '</h2>' +
+        (r.title ? '<div class="date">' + fmtDate(r.date) + '</div>' : '') +
+        '<div class="figures">' +
+          '<div class="line"><span>Poissons</span><span class="num">' + fmt(f) + ' DH</span></div>' +
+          '<div class="line minus"><span>− Dépenses</span><span class="num">' + fmt(e) + ' DH</span></div>' +
+          '<div class="line net"><span>Reste</span><span class="num">' + fmt(f - e) + ' DH</span></div>' +
+        '</div>' +
+        '<div class="split">' +
+          '<div>Patron<span class="num">' + fmt(r.split[0]) + '</span></div>' +
+          '<div>Bahria<span class="num">' + fmt(r.split[1]) + '</span></div>' +
+          '<div>Gazoil<span class="num">' + fmt(r.split[2]) + '</span></div>' +
+        '</div>' +
+        '<div class="actions"><button type="button" class="open">Ouvrir / Modifier</button>' +
+        '<button type="button" class="delete">Supprimer</button></div>';
+      card.querySelector('.open').addEventListener('click', function () { open(r); });
+      var del = card.querySelector('.delete');
+      // window.confirm() shows nothing in a WebView without a WebChromeClient, so confirm with a second tap
+      del.addEventListener('click', function () {
+        if (!del.classList.contains('confirm')) {
+          del.classList.add('confirm');
+          del.textContent = 'Confirmer ?';
+          return;
+        }
+        store(load().filter(function (x) { return x.id !== r.id; }));
+        render();
+      });
+      el.appendChild(card);
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

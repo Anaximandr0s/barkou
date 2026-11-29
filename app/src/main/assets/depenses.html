@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A3F">
+<title>TARIF IBN MALEK — Dépenses</title>
+<style>
+  :root {
+    --navy: #0B2A3F; --navy2: #12475F; --teal: #0E6B78; --sea: #E9F1F5;
+    --ink: #0B2A3F; --muted: #4D6B7C; --label: #34566A; --line: #C9D6DF;
+    --red: #B23A2E;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--sea); color: var(--ink); font-family: var(--font); }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 24px; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  header { position: relative; background: var(--navy); color: #fff; padding: 28px 22px 64px; overflow: hidden; }
+  .title { font-weight: 800; font-size: 24px; letter-spacing: 1px; }
+  .subtitle { font-size: 13px; color: #A9C4D3; margin-top: 2px; }
+  .wave { position: absolute; left: 0; bottom: -1px; width: 100%; height: 40px; display: block; }
+
+  .card { background: #fff; border-radius: 20px; margin: 16px 16px 0; padding: 20px; }
+  .summary { margin-top: -36px; position: relative; box-shadow: 0 8px 24px rgba(11,42,63,.12); }
+  .line { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--label); padding: 4px 0; }
+  .line .num { font-size: 17px; color: var(--ink); }
+  .line.minus .num { color: var(--red); }
+  .line.net { border-top: 2px solid var(--line); margin-top: 6px; padding-top: 10px; font-weight: 700; color: var(--ink); }
+  .line.net .num { font-size: 26px; }
+
+  .split { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+  .col { background: var(--teal); color: #fff; border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .col:nth-child(2) { background: var(--navy2); }
+  .col:nth-child(3) { background: #8A5A1F; }
+  .col b { font-size: 13px; }
+  .col small { font-size: 11px; color: #D3EEF1; margin-top: -4px; }
+  .col input { width: 100%; border: 0; border-bottom: 2px solid rgba(255,255,255,.6); outline: none; background: transparent; color: #fff; font: 700 18px var(--font); font-variant-numeric: tabular-nums; padding: 2px 0; }
+  .split-hint { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+
+  h2 { margin: 0; font-size: 18px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .head .num { font-size: 18px; }
+
+  input.box { min-width: 0; height: 46px; border: 2px solid var(--line); border-radius: 12px; padding: 0 10px; font: 600 16px var(--font); color: var(--ink); background: #fff; outline: none; }
+  input.box:focus { border-color: var(--teal); }
+  .fish { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--rest, #DCE7ED); }
+  .fish input.box { width: 100%; }
+  .fish .name { grid-column: 1 / 3; }
+  .fish .sub { grid-column: 1 / 3; font-size: 13px; color: var(--muted); }
+  .fish .sub .num { color: var(--ink); font-size: 15px; }
+  .fish label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--label); }
+  .del { width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--sea); color: var(--red); font-size: 20px; cursor: pointer; align-self: center; }
+  .fish .del { grid-row: 1; grid-column: 3; }
+  .btn { width: 100%; height: 48px; border: 0; border-radius: 14px; background: var(--sea); color: var(--ink); font: 600 15px var(--font); cursor: pointer; }
+  .btn.primary { background: var(--teal); color: #fff; width: auto; padding: 0 16px; height: 46px; }
+
+  .add-exp { display: grid; grid-template-columns: minmax(0, 1fr) 100px auto; gap: 8px; }
+  .exp { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #DCE7ED; }
+  .exp span:first-child { flex: 1; font-weight: 600; }
+  .exp .num { white-space: nowrap; }
+  .empty { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+  .save { display: flex; flex-direction: column; gap: 12px; }
+  .fld { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--label); }
+  .fld input { width: 100%; }
+  .btn.save-btn { margin-top: 4px; height: 54px; background: var(--navy); color: #fff; font-size: 16px; }
+  .btn.save-btn:active { background: var(--navy2); }
+  #addFish { margin-top: 12px; }
+  .msg { margin: 0; font-size: 13px; font-weight: 600; color: var(--red); }
+</style>
+<link rel="stylesheet" href="nav.css">
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="title">TARIF IBN MALEK</div>
+    <div class="subtitle" id="subtitle">Poissons, dépenses et partage</div>
+    <svg class="wave" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C40 6 80 6 120 20 C160 34 200 34 240 20 C280 6 320 6 360 20 C375 25 385 26 390 25 L390 40 L0 40 Z" fill="#E9F1F5"/></svg>
+  </header>
+
+  <section class="card summary">
+    <div class="line"><span>Total poissons</span><span class="num"><span id="sumFish">0,00</span> DH</span></div>
+    <div class="line minus"><span>− Total dépenses</span><span class="num"><span id="sumExp">0,00</span> DH</span></div>
+    <div class="line net"><span>Reste à partager</span><span class="num"><span id="sumNet">0,00</span> DH</span></div>
+
+    <div class="split">
+      <label class="col"><b>Patron</b><small>&nbsp;</small><input inputmode="decimal" data-i="0" aria-label="Part du patron"></label>
+      <label class="col"><b>Bahria</b><small>les pêcheurs</small><input inputmode="decimal" data-i="1" aria-label="Part des pêcheurs"></label>
+      <label class="col"><b>Gazoil</b><small>&nbsp;</small><input inputmode="decimal" data-i="2" aria-label="Part du gazoil"></label>
+    </div>
+    <p class="split-hint">Le reste est partagé en 3. Si vous modifiez une case, les deux autres se partagent ce qui reste.</p>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Poissons</h2><span class="num"><span id="fishTotal">0,00</span> DH</span></div>
+    <div id="fishList"></div>
+    <button type="button" class="btn" id="addFish">+ Ajouter un poisson</button>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Dépenses</h2><span class="num"><span id="expTotal">0,00</span> DH</span></div>
+    <div class="add-exp">
+      <input class="box" id="expName" placeholder="Nom" autocomplete="off">
+      <input class="box" id="expAmount" inputmode="decimal" placeholder="DH" autocomplete="off">
+      <button type="button" class="btn primary" id="addExp">Ajouter</button>
+    </div>
+    <div id="expList"></div>
+  </section>
+
+  <section class="card save">
+    <h2>Enregistrer la sortie</h2>
+    <label class="fld">Nom de la sortie (facultatif)<input class="box" id="title" placeholder="ex. Sortie du matin" autocomplete="off"></label>
+    <label class="fld">Date<input class="box" id="date" type="date"></label>
+    <p class="msg" id="msg" hidden></p>
+    <button type="button" class="btn save-btn" id="save">Enregistrer</button>
+    <button type="button" class="btn" id="cancelEdit" hidden>Annuler la modification</button>
+  </section>
+</div>
+<nav class="tabs">
+  <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Équipage</a>
+  <a href="depenses.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-4 8-5 13-3l5-3-1.5 6 1.5 6-5-3c-5 2-10 1-13-3z"/></svg>Sortie</a>
+  <a href="historique.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Historique</a>
+</nav>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function parse(s) {
+    var n = parseFloat(String(s || '').replace(/\s/g, '').replace(',', '.'));
+    return isFinite(n) ? n : 0;
+  }
+  function round2(n) { return Math.round(n * 100) / 100; }
+  function fmt(n) {
+    var s = round2(n).toFixed(2).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return s.join(',');
+  }
+  function fmtInput(n) { return round2(n).toFixed(2).replace('.', ','); }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function fishTotal(fish) { return fish.reduce(function (t, f) { return t + parse(f.boxes) * parse(f.price); }, 0); }
+  function expTotal(exp) { return exp.reduce(function (t, e) { return t + e.amount; }, 0); }
+  function splitEqual(net) { return [net / 3, net / 3, net / 3]; }
+  function splitAfterEdit(net, i, value) {
+    var other = (net - value) / 2;
+    return [0, 1, 2].map(function (j) { return j === i ? value : other; });
+  }
+
+  function today() {
+    var d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+  function emptyDraft() {
+    return { fish: [{ name: '', boxes: '', price: '' }], exp: [], split: [0, 0, 0], title: '', date: today(), editId: null };
+  }
+
+  var KEY = 'tim_depenses', SORTIES = 'tim_sorties';
+  var state = (function () {
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.fish) return s; } catch (e) {}
+    return emptyDraft();
+  })();
+  if (!state.date) state.date = today();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function loadSorties() {
+    try { return JSON.parse(localStorage.getItem(SORTIES)) || []; } catch (e) { return []; }
+  }
+
+  var splitEls = document.querySelectorAll('.split input');
+
+  function net() { return fishTotal(state.fish) - expTotal(state.exp); }
+
+  function renderTotals(exceptSplit) {
+    $('sumFish').textContent = fmt(fishTotal(state.fish));
+    $('fishTotal').textContent = fmt(fishTotal(state.fish));
+    $('sumExp').textContent = fmt(expTotal(state.exp));
+    $('expTotal').textContent = fmt(expTotal(state.exp));
+    $('sumNet').textContent = fmt(net());
+    splitEls.forEach(function (el, i) { if (i !== exceptSplit) el.value = fmtInput(state.split[i]); });
+    save();
+  }
+  function resplit() { state.split = splitEqual(net()); renderTotals(); }
+
+  function renderFish() {
+    var list = $('fishList');
+    list.innerHTML = '';
+    state.fish.forEach(function (f, i) {
+      var row = document.createElement('div');
+      row.className = 'fish';
+      row.innerHTML =
+        '<input class="box name" placeholder="Type de poisson (facultatif)" autocomplete="off">' +
+        '<button type="button" class="del" aria-label="Supprimer">×</button>' +
+        '<label>Caisses (sondouq)<input class="box boxes" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
+        '<label>Prix d\'une caisse (DH)<input class="box price" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
+        '<div class="sub">Total : <span class="num line-total"></span> DH</div>';
+      var name = row.querySelector('.name'), boxes = row.querySelector('.boxes'), price = row.querySelector('.price');
+      name.value = f.name; boxes.value = f.boxes; price.value = f.price;
+      var lineTotal = row.querySelector('.line-total');
+      function update() {
+        f.name = name.value; f.boxes = boxes.value; f.price = price.value;
+        lineTotal.textContent = fmt(parse(f.boxes) * parse(f.price));
+        msgEl.hidden = true;
+        resplit();
+      }
+      name.addEventListener('input', update);
+      boxes.addEventListener('input', update);
+      price.addEventListener('input', update);
+      row.querySelector('.del').addEventListener('click', function () {
+        state.fish.splice(i, 1);
+        renderFish(); resplit();
+      });
+      lineTotal.textContent = fmt(parse(f.boxes) * parse(f.price));
+      list.appendChild(row);
+    });
+  }
+
+  function renderExp() {
+    var list = $('expList');
+    list.innerHTML = state.exp.length ? '' : '<p class="empty">Aucune dépense pour le moment.</p>';
+    state.exp.forEach(function (e, i) {
+      var row = document.createElement('div');
+      row.className = 'exp';
+      row.innerHTML = '<span>' + esc(e.name) + '</span><span class="num">' + fmt(e.amount) + ' DH</span>' +
+        '<button type="button" class="del" aria-label="Supprimer">×</button>';
+      row.querySelector('.del').addEventListener('click', function () {
+        state.exp.splice(i, 1);
+        renderExp(); resplit();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  $('addFish').addEventListener('click', function () {
+    state.fish.push({ name: '', boxes: '', price: '' });
+    renderFish(); save();
+    $('fishList').lastChild.querySelector('.name').focus();
+  });
+
+  function addExpense() {
+    var name = $('expName').value.trim(), amount = parse($('expAmount').value);
+    if (!name || !(amount > 0)) return;
+    state.exp.push({ name: name, amount: amount });
+    $('expName').value = ''; $('expAmount').value = '';
+    renderExp(); resplit();
+    $('expName').focus();
+  }
+  $('addExp').addEventListener('click', addExpense);
+  $('expAmount').addEventListener('keydown', function (e) { if (e.key === 'Enter') addExpense(); });
+
+  splitEls.forEach(function (el, i) {
+    el.addEventListener('input', function () {
+      state.split = splitAfterEdit(net(), i, parse(el.value));
+      renderTotals(i);
+    });
+  });
+
+  var titleEl = $('title'), dateEl = $('date'), msgEl = $('msg');
+  titleEl.value = state.title || '';
+  dateEl.value = state.date;
+  titleEl.addEventListener('input', function () { state.title = titleEl.value; save(); });
+  dateEl.addEventListener('input', function () { state.date = dateEl.value; save(); });
+
+  if (state.editId) {
+    $('subtitle').textContent = 'Modification : ' + (state.title || state.date);
+    $('save').textContent = 'Enregistrer les modifications';
+    $('cancelEdit').hidden = false;
+  }
+
+  $('save').addEventListener('click', function () {
+    if (!(fishTotal(state.fish) > 0)) {
+      msgEl.textContent = 'Ajoutez au moins un poisson avec le nombre de caisses et le prix.';
+      msgEl.hidden = false;
+      return;
+    }
+    var record = {
+      id: state.editId || Date.now().toString(36),
+      title: state.title.trim(),
+      date: state.date || today(),
+      fish: state.fish.filter(function (f) { return parse(f.boxes) * parse(f.price) > 0; }),
+      exp: state.exp,
+      split: state.split
+    };
+    var list = loadSorties().filter(function (r) { return r.id !== record.id; });
+    list.push(record);
+    localStorage.setItem(SORTIES, JSON.stringify(list));
+    state = emptyDraft(); save();
+    location.href = 'historique.html';
+  });
+
+  $('cancelEdit').addEventListener('click', function () {
+    state = emptyDraft(); save();
+    location.reload();
+  });
+
+  renderFish();
+  renderExp();
+  renderTotals();
+})();
+</script>
+</body>
+</html>
