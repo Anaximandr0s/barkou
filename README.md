@@ -1,65 +1,129 @@
-# TARIF IBN MALEK
+<div align="center">
 
-Android app for sharing sardine-fishing earnings between the crew.
-Enter the **total amount (DH)** and the **total number of parts**, and the app shows what each sailor gets:
-¼, ½, 1, 1¼, 1½, 1¾, 2, 2½, 3 and 5 parts, plus the "gâteau des parts" (parts cake).
+<img src="icon-512.png" width="96" alt="Barkou icon">
 
-A bottom menu has three pages:
-- **Équipage**: the crew share calculator above. The value of one part can be edited; the total follows.
-- **Sortie**: fish (boxes × price per box) minus expenses gives what is left, split in three between
-  Patron, Bahria (the fishermen) and Gazoil. Each of the three can be edited; the other two share the rest.
-- **Historique**: saved trips, each with a name or date. Open one to view or edit it, or delete it.
+# Barkou
 
-- Works **offline** (no Internet permission).
-- Remembers the last amount and number of parts.
-- Android 5.0 and newer.
+**Share a sardine boat's catch between the crew, in seconds, on any Android phone.**
 
-## Project layout
+[![CI](https://github.com/Anaximandr0s/barkou/actions/workflows/ci.yml/badge.svg)](https://github.com/Anaximandr0s/barkou/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Anaximandr0s/barkou)](https://github.com/Anaximandr0s/barkou/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84)
+
+[**Download the APK**](https://github.com/Anaximandr0s/barkou/releases/latest) · [Changelog](CHANGELOG.md)
+
+<img src="docs/images/demo.gif" width="300" alt="Demo: enter the boat name, see each sailor's share, the trip summary and saved trips">
+
+</div>
+
+## Why
+
+On the sardine boats of Safi, Morocco, the money from each trip is shared with the *part* system:
+the catch is sold, expenses are taken out, and what is left is split between the owner (*Patron*),
+the fishermen (*Bahria*) and fuel (*Gazoil*). The crew's share is then divided by parts: a sailor
+can earn ¼, ½, 1, 1½… up to 5 parts depending on their role on board.
+
+This is worked out at the port after the trip, and every sailor wants to see how their amount was found.
+
+Barkou does that calculation on the phone, offline, in French, with large numbers and a chart
+that shows each share. It is used today by fishing boats in Safi.
+
+## Screenshots
+
+| First launch | Crew shares | Parts cake | Trip | Saved trips |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/welcome.png" width="160" alt="Welcome screen asking for the boat name"> | <img src="docs/images/equipage.png" width="160" alt="Crew page with total and number of parts"> | <img src="docs/images/parts.png" width="160" alt="Parts cake chart and amount per sailor"> | <img src="docs/images/sortie.png" width="160" alt="Trip page with fish, expenses and split"> | <img src="docs/images/historique.png" width="160" alt="List of saved trips"> |
+
+## Features
+
+- **Boat name**: asked on first launch and shown at the top of every page. Tap it to change it.
+- **Équipage (crew)**: enter the total amount and the number of parts; get the value of one part and
+  the amount for ¼, ½, 1, 1¼, 1½, 1¾, 2, 2½, 3 and 5 parts. The value of one part can also be typed
+  directly, and the total follows.
+- **Gâteau des parts**: a ring chart with one slice per part, highlighting the selected share.
+- **Sortie (trip)**: fish (boxes × price per box) minus expenses gives the amount to share between
+  Patron, Bahria and Gazoil. Patron and Bahria always get the same amount; edit any of the three and
+  the others adjust.
+- **Historique**: save a trip with a name and date, reopen it to edit, or delete it.
+- Works with no Internet connection and asks for no permissions. Data stays on the phone.
+
+The interface is in French, the language used for this work at the port.
+
+## Install
+
+1. On the phone, open the [latest release](https://github.com/Anaximandr0s/barkou/releases/latest) and download `Barkou-vX.Y.Z.apk`.
+2. Open the file and allow "install from unknown sources" if Android asks.
+
+Updating from Tarif Ibn Malek (1.2 or older): uninstall the old app first. See the
+[1.3.0 notes](CHANGELOG.md#130---2026-11-29).
+
+## Build from source
+
+Requires JDK 17, the Android SDK (`ANDROID_HOME` set) and Node.js 22.8 or newer for the tests.
+
+```sh
+git clone https://github.com/Anaximandr0s/barkou.git && cd barkou
+npm test                     # unit tests + coverage
+./gradlew assembleDebug      # APK in app/build/outputs/apk/debug/
+```
+
+## How it works
+
+Barkou is a small native Android app (one Java `Activity`) that shows a local web interface in a
+`WebView`. The screens are plain HTML, CSS and JavaScript in `app/src/main/assets/`, loaded from the
+APK, so nothing is downloaded at run time.
 
 ```
-app/src/main/assets/               ← the app screens: index.html, depenses.html, historique.html, nav.css
-app/src/main/java/.../MainActivity.java
-app/src/main/res/                   ← sardine icon, colours, name
-.github/workflows/build-apk.yml     ← builds the APK on GitHub automatically
+app/src/main/assets/
+  core.js         calculations: parsing, money formatting, crew shares, trip split, sorting
+  boat.js         first-launch boat name screen and header title
+  index.html      Équipage page (crew shares and parts cake)
+  depenses.html   Sortie page (fish, expenses, Patron / Bahria / Gazoil)
+  historique.html Historique page (saved trips)
+app/src/main/java/.../MainActivity.java   WebView host, back button handling
+tests/core.test.js                        unit tests for core.js
 ```
 
-## Option A — Get the APK with GitHub (no install needed)
+All money logic lives in `core.js` as pure functions with no access to the page, so it can be tested
+in Node and reused by the three pages. The pages only read inputs, call `core.js`, and render.
+Data (boat name, last inputs, draft trip, saved trips) is kept in the WebView's `localStorage`.
 
-1. Create a free account on github.com and a new **empty** repository (for example `TarifIbnMalek`).
-2. Upload all the files of this folder (keep the folders, including `.github`), or with git:
-   ```
-   git init
-   git add .
-   git commit -m "Tarif Ibn Malek"
-   git branch -M main
-   git remote add origin https://github.com/<your-name>/TarifIbnMalek.git
-   git push -u origin main
-   ```
-3. Open the **Actions** tab in the repository. The "Construire l'APK" job starts by itself (about 3–5 min).
-4. When it shows a green check, click it and download **TarifIbnMalek-apk** at the bottom. Unzip it to get `TarifIbnMalek.apk`.
-5. Send the APK to the phone and open it (allow "install from unknown sources" if asked).
+Why a WebView instead of native views: the app needs no device APIs, and HTML/SVG keeps the layout and
+the chart simple to change. The JavaScript is written in ES5 so it runs on the WebView of Android 5.0,
+the oldest version the app supports.
 
-## Option B — Android Studio
+## Tests and CI
 
-1. Install Android Studio (it includes Java 17 and the Android SDK).
-2. **File › Open** and choose this folder. Wait for the Gradle sync to finish.
-3. Plug in the phone (USB debugging on) and press ▶ Run, or
-   **Build › Build App Bundle(s) / APK(s) › Build APK(s)**.
-4. The APK is in `app/build/outputs/apk/`.
-
-From a terminal (with Android SDK and Java 17 installed):
-
+```sh
+npm test
 ```
-./gradlew assembleRelease      # Windows: gradlew.bat assembleRelease
-```
-→ `app/build/outputs/apk/release/app-release.apk`
 
-## Try it on a computer
+Unit tests use Node's built-in test runner and coverage tool, so there are no npm dependencies.
+They cover share values (for example 11 000 DH over 61 parts gives 180,33 DH per part), the
+Patron / Bahria / Gazoil split, French number parsing and formatting, and trip sorting.
+Measured coverage of `core.js`: 98% of lines, 95% of branches, 100% of functions. The run fails below 90%.
 
-Open `app/src/main/assets/index.html` in any browser. It's the same screen as the app.
+GitHub Actions:
+- **CI** (every pull request and push to `main`): unit tests with the coverage gate, Android lint,
+  and a debug APK build.
+- **Release** (on a `vX.Y.Z` tag): runs the tests, checks the tag matches `versionName`, builds an APK
+  signed with the release key from repository secrets, and publishes a GitHub release with the
+  matching section of `CHANGELOG.md`.
 
-## Changing things
+To sign a release build locally, set `BARKOU_KEYSTORE`, `BARKOU_KEYSTORE_PASSWORD`,
+`BARKOU_KEY_ALIAS` and `BARKOU_KEY_PASSWORD`. Without them the release APK is left unsigned.
 
-- Shares, names and colours: the `SHARES` list at the bottom of `index.html`.
-- App name: `app/src/main/res/values/strings.xml`.
-- Publishing on Google Play: replace the debug signing in `app/build.gradle.kts` with your own key.
+## Limits
+
+- The page code (DOM wiring in the HTML files) and the Java host are not covered by automated tests;
+  they are checked by hand on an Android emulator.
+- Data lives only on the phone. Uninstalling the app or clearing its data deletes the saved trips,
+  and there is no export yet.
+- The share sizes (¼ to 5 parts) and the three-way Patron / Bahria / Gazoil split follow the practice
+  of the boats it was built with; other ports may share differently.
+- Not published on Google Play; installed from the APK.
+
+## License
+
+[MIT](LICENSE) © 2026 Mohamed Doukkani
