@@ -91,7 +91,7 @@
       <label class="col"><b>Bahria</b><small>les pêcheurs</small><input inputmode="decimal" data-i="1" aria-label="Part des pêcheurs"></label>
       <label class="col"><b>Gazoil</b><small>&nbsp;</small><input inputmode="decimal" data-i="2" aria-label="Part du gazoil"></label>
     </div>
-    <p class="split-hint">Le reste est partagé en 3. Si vous modifiez une case, les deux autres se partagent ce qui reste.</p>
+    <p class="split-hint">Le reste est partagé en 3. Patron et Bahria ont toujours le même montant : si vous modifiez l'un, l'autre suit et le Gazoil prend ce qui reste.</p>
   </section>
 
   <section class="card">
@@ -145,9 +145,10 @@
   function fishTotal(fish) { return fish.reduce(function (t, f) { return t + parse(f.boxes) * parse(f.price); }, 0); }
   function expTotal(exp) { return exp.reduce(function (t, e) { return t + e.amount; }, 0); }
   function splitEqual(net) { return [net / 3, net / 3, net / 3]; }
+  var GAZOIL = 2;
   function splitAfterEdit(net, i, value) {
-    var other = (net - value) / 2;
-    return [0, 1, 2].map(function (j) { return j === i ? value : other; });
+    if (i === GAZOIL) return [(net - value) / 2, (net - value) / 2, value];
+    return [value, value, net - 2 * value];
   }
 
   function today() {
