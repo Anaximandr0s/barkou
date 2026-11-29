@@ -43,6 +43,9 @@
   .unit small { display: block; font-size: 13px; color: #D3EEF1; }
   .unit .formula { font-size: 12px; color: #D3EEF1; margin-top: 2px; }
   .unit .value { font-size: 28px; white-space: nowrap; }
+  .unit .value { display: flex; align-items: center; gap: 6px; border-bottom: 2px solid #D3EEF1; }
+  .unit .value input { width: 120px; border: 0; outline: none; background: transparent; color: #fff; text-align: right; font: 700 28px var(--font); font-variant-numeric: tabular-nums; }
+  .unit .value input::placeholder { color: #D3EEF1; }
   .unit .value span { font-size: 15px; }
 
   h2 { margin: 0; font-size: 18px; color: var(--ink); }
@@ -108,10 +111,10 @@
 
   <section class="card unit">
     <div>
-      <small>Valeur d'une part</small>
+      <small>Valeur d'une part (modifiable)</small>
       <div class="formula" id="formula">Entrez les deux valeurs</div>
     </div>
-    <div class="value num"><span id="unit">—</span> <span>DH</span></div>
+    <div class="value num"><input id="unit" type="text" inputmode="decimal" autocomplete="off" placeholder="—" aria-label="Valeur d'une part"><span>DH</span></div>
   </section>
 
   <section class="card cake">
@@ -161,8 +164,8 @@
   ];
   var C = 2 * Math.PI * 90;
   var $ = function (id) { return document.getElementById(id); };
-  var totalEl = $('total'), partsEl = $('parts');
-  var sel = 2;
+  var totalEl = $('total'), partsEl = $('parts'), unitEl = $('unit');
+  var sel = 2, u = 0;
 
   function store(k, v) { try { localStorage.setItem('tim_' + k, v); } catch (e) {} }
   function load(k, d) { try { var v = localStorage.getItem('tim_' + k); return v === null ? d : v; } catch (e) { return d; } }
@@ -178,6 +181,20 @@
     return s.join(',');
   }
   function fmtNum(n) { return String(n).replace('.', ','); }
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function unitFromTotal() {
+    var t = parse(totalEl.value), p = parse(partsEl.value);
+    u = t > 0 && p > 0 ? t / p : 0;
+    unitEl.value = u > 0 ? round2(u).toFixed(2).replace('.', ',') : '';
+  }
+  function totalFromUnit() {
+    var p = parse(partsEl.value);
+    u = parse(unitEl.value);
+    if (!(u > 0)) u = 0;
+    if (u > 0 && p > 0) totalEl.value = fmtNum(round2(u * p));
+    store('total', totalEl.value);
+  }
 
   // Construire les lignes une seule fois
   var rowsEl = $('rows'), rowEls = [];
@@ -196,10 +213,8 @@
 
   function render() {
     var t = parse(totalEl.value), p = parse(partsEl.value);
-    var ok = t > 0 && p > 0;
-    var u = ok ? t / p : 0;
+    var ok = t > 0 && p > 0 && u > 0;
 
-    $('unit').textContent = ok ? fmt(u) : '—';
     $('formula').textContent = ok ? fmt(t) + ' DH ÷ ' + fmtNum(p) + ' parts' : 'Entrez les deux valeurs';
     $('partsLabel').textContent = ok ? fmtNum(p) + ' parts au total' : '';
 
@@ -235,14 +250,16 @@
   partsEl.value = load('parts', '61');
   sel = Math.min(Math.max(parseInt(load('sel', '2'), 10) || 0, 0), SHARES.length - 1);
 
-  totalEl.addEventListener('input', function () { store('total', totalEl.value); render(); });
-  partsEl.addEventListener('input', function () { store('parts', partsEl.value); render(); });
+  totalEl.addEventListener('input', function () { store('total', totalEl.value); unitFromTotal(); render(); });
+  partsEl.addEventListener('input', function () { store('parts', partsEl.value); unitFromTotal(); render(); });
+  unitEl.addEventListener('input', function () { totalFromUnit(); render(); });
   $('clear').addEventListener('click', function () {
-    totalEl.value = ''; partsEl.value = '';
+    totalEl.value = ''; partsEl.value = ''; unitEl.value = ''; u = 0;
     store('total', ''); store('parts', '');
     render(); totalEl.focus();
   });
 
+  unitFromTotal();
   render();
 })();
 </script>
