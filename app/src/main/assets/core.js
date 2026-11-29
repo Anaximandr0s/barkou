@@ -45,6 +45,9 @@
     return a.date < b.date ? 1 : -1;
   }
 
+  var BOAT_NAME_MAX = 30;
+  function cleanBoatName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, BOAT_NAME_MAX); }
+
   var core = {
     parseNumber: parseNumber, amount: amount, round2: round2,
     formatMoney: formatMoney, formatInput: formatInput, formatPlain: formatPlain,
@@ -52,7 +55,7 @@
     unitValue: unitValue, totalFromUnit: totalFromUnit, shareFraction: shareFraction,
     fishTotal: fishTotal, expensesTotal: expensesTotal,
     splitEqual: splitEqual, splitAfterEdit: splitAfterEdit,
-    newestFirst: newestFirst
+    newestFirst: newestFirst, cleanBoatName: cleanBoatName, BOAT_NAME_MAX: BOAT_NAME_MAX
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = core;
