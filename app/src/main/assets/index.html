@@ -97,6 +97,7 @@
   @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } }
 </style>
 <link rel="stylesheet" href="nav.css">
+<script src="core.js"></script>
 <script src="keyboard.js" defer></script>
 </head>
 <body>
@@ -220,29 +221,18 @@
   function store(k, v) { try { localStorage.setItem('tim_' + k, v); } catch (e) {} }
   function load(k, d) { try { var v = localStorage.getItem('tim_' + k); return v === null ? d : v; } catch (e) { return d; } }
 
-  function parse(s) {
-    s = String(s || '').replace(/\s/g, '').replace(',', '.');
-    var n = parseFloat(s);
-    return isFinite(n) ? n : NaN;
-  }
-  function fmt(n) {
-    var s = (Math.round(n * 100) / 100).toFixed(2).split('.');
-    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return s.join(',');
-  }
-  function fmtNum(n) { return String(n).replace('.', ','); }
-  function round2(n) { return Math.round(n * 100) / 100; }
+  var parse = Core.parseNumber, fmt = Core.formatMoney, fmtNum = Core.formatPlain;
 
   function unitFromTotal() {
     var t = parse(totalEl.value), p = parse(partsEl.value);
-    u = t > 0 && p > 0 ? t / p : 0;
-    unitEl.value = u > 0 ? round2(u).toFixed(2).replace('.', ',') : '';
+    u = Core.unitValue(t, p);
+    unitEl.value = u > 0 ? Core.formatInput(u) : '';
   }
   function totalFromUnit() {
     var p = parse(partsEl.value);
     u = parse(unitEl.value);
     if (!(u > 0)) u = 0;
-    if (u > 0 && p > 0) totalEl.value = fmtNum(round2(u * p));
+    if (u > 0 && p > 0) totalEl.value = fmtNum(Core.totalFromUnit(u, p));
     store('total', totalEl.value);
   }
 
@@ -276,7 +266,7 @@
     });
 
     var d = SHARES[sel];
-    var frac = ok ? Math.min(d[2] / p, 1) : 0;
+    var frac = ok ? Core.shareFraction(d[2], p) : 0;
     var arc = $('arc');
     arc.setAttribute('stroke', d[4]);
     arc.setAttribute('stroke-dasharray', (C * frac) + ' ' + C);
@@ -291,8 +281,7 @@
     $('legendDot').style.background = d[4];
     $('selLabel').textContent = d[1];
     $('selAmount').textContent = ok ? fmt(u * d[2]) : '—';
-    var pct = frac * 100;
-    $('selPct').textContent = 'DH · ' + (pct < 10 ? pct.toFixed(1) : pct.toFixed(0)).replace('.', ',') + ' % du total';
+    $('selPct').textContent = 'DH · ' + Core.formatPercent(frac) + ' % du total';
     $('pieSvg').setAttribute('aria-label', 'Gâteau : ' + d[1] + ' sur ' + (ok ? fmtNum(p) : 0) + ' parts');
   }
 

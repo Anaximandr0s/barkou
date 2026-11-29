@@ -71,6 +71,7 @@
   .msg { margin: 0; font-size: 13px; font-weight: 600; color: var(--red); }
 </style>
 <link rel="stylesheet" href="nav.css">
+<script src="core.js"></script>
 <script src="keyboard.js" defer></script>
 </head>
 <body>
@@ -130,32 +131,12 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
 
-  function parse(s) {
-    var n = parseFloat(String(s || '').replace(/\s/g, '').replace(',', '.'));
-    return isFinite(n) ? n : 0;
-  }
-  function round2(n) { return Math.round(n * 100) / 100; }
-  function fmt(n) {
-    var s = round2(n).toFixed(2).split('.');
-    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return s.join(',');
-  }
-  function fmtInput(n) { return round2(n).toFixed(2).replace('.', ','); }
+  var parse = Core.amount, fmt = Core.formatMoney, fmtInput = Core.formatInput;
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-  function fishTotal(fish) { return fish.reduce(function (t, f) { return t + parse(f.boxes) * parse(f.price); }, 0); }
-  function expTotal(exp) { return exp.reduce(function (t, e) { return t + e.amount; }, 0); }
-  function splitEqual(net) { return [net / 3, net / 3, net / 3]; }
-  var GAZOIL = 2;
-  function splitAfterEdit(net, i, value) {
-    if (i === GAZOIL) return [(net - value) / 2, (net - value) / 2, value];
-    return [value, value, net - 2 * value];
-  }
-
-  function today() {
-    var d = new Date();
-    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  }
+  var fishTotal = Core.fishTotal, expTotal = Core.expensesTotal;
+  var splitEqual = Core.splitEqual, splitAfterEdit = Core.splitAfterEdit;
+  function today() { return Core.isoDay(new Date()); }
   function emptyDraft() {
     return { fish: [{ name: '', boxes: '', price: '' }], exp: [], split: [0, 0, 0], title: '', date: today(), editId: null };
   }
