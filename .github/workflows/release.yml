@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - run: npm test
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Check the tag matches versionName
+        run: |
+          version=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME but versionName $version"; exit 1; }
+
+      - name: Build signed APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BARKOU_KEYSTORE_BASE64 }}
+          BARKOU_KEYSTORE_PASSWORD: ${{ secrets.BARKOU_KEYSTORE_PASSWORD }}
+          BARKOU_KEY_ALIAS: ${{ secrets.BARKOU_KEY_ALIAS }}
+          BARKOU_KEY_PASSWORD: ${{ secrets.BARKOU_KEY_PASSWORD }}
+        run: |
+          export BARKOU_KEYSTORE="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$BARKOU_KEYSTORE"
+          ./gradlew assembleRelease --no-daemon
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+          cp app/build/outputs/apk/release/app-release.apk "Barkou-$GITHUB_REF_NAME.apk"
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          awk -v v="${GITHUB_REF_NAME#v}" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "no CHANGELOG.md entry for $GITHUB_REF_NAME"; exit 1; }
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "Barkou-$GITHUB_REF_NAME.apk" --title "Barkou $GITHUB_REF_NAME" --notes-file notes.md
