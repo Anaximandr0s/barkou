@@ -124,6 +124,10 @@ To sign a release build locally, set `BARKOU_KEYSTORE`, `BARKOU_KEYSTORE_PASSWOR
   of the boats it was built with; other ports may share differently.
 - Not published on Google Play; installed from the APK.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem privately, see [SECURITY.md](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE) © 2026 Mohamed Doukkani
