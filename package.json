@@ -1,0 +1,10 @@
+{
+  "name": "barkou",
+  "private": true,
+  "description": "Unit tests for the Barkou app logic (app/src/main/assets/core.js)",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-include=app/src/main/assets/core.js --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=90 tests/"
+  }
+}
