@@ -79,11 +79,54 @@
   .row .num { font-size: 19px; white-space: nowrap; }
   .row .num small { font-size: 12px; color: var(--muted); font-weight: 600; }
   .note { margin: 6px 4px 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  #splash { position: fixed; inset: 0; z-index: 100; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(#0B2A3F 0%, #12475F 60%, #0E6B78 100%); color: #fff; transition: opacity .5s ease; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  #splash .logo-big { width: 112px; height: 112px; border-radius: 30px; background: #12475F; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.3); animation: pop .7s ease-out both; }
+  #splash .name { font-weight: 800; font-size: 28px; letter-spacing: 2px; animation: rise .7s .2s ease-out both; }
+  #splash .tag { font-size: 14px; color: #A9C4D3; animation: rise .7s .35s ease-out both; }
+  #splash .credit { position: absolute; bottom: 36px; left: 0; right: 0; text-align: center; font-size: 13px; color: #34566A; z-index: 2; animation: rise .7s .6s ease-out both; }
+  #splash .credit b { color: #0B2A3F; }
+  .swim { position: absolute; left: 0; animation: swim linear infinite; }
+  .swim svg { display: block; }
+  .sea { position: absolute; left: 0; bottom: 0; width: 200%; height: 140px; animation: waves 6s linear infinite; }
+  .sea.back { bottom: 18px; opacity: .45; animation-duration: 9s; }
+  @keyframes swim { from { transform: translateX(110vw); } to { transform: translateX(-140px); } }
+  @keyframes waves { to { transform: translateX(-50%); } }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
+  @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } }
 </style>
 <link rel="stylesheet" href="nav.css">
 <script src="keyboard.js" defer></script>
 </head>
 <body>
+<div id="splash" role="img" aria-label="TARIF IBN MALEK, créé par Mohamed Doukkani">
+  <div class="swim" style="top:14%;animation-duration:7s;animation-delay:-1s"><svg width="70" height="32" viewBox="8 9 48 22" aria-hidden="true"><path d="M10 20 C18 12 32 11 44 16 L54 11 L51 20 L54 29 L44 24 C32 29 18 28 10 20 Z" fill="#C9D6DF" fill-opacity="0.5"/></svg></div>
+  <div class="swim" style="top:24%;animation-duration:9s;animation-delay:-5s"><svg width="46" height="21" viewBox="8 9 48 22" aria-hidden="true"><path d="M10 20 C18 12 32 11 44 16 L54 11 L51 20 L54 29 L44 24 C32 29 18 28 10 20 Z" fill="#C9D6DF" fill-opacity="0.35"/></svg></div>
+  <div class="swim" style="top:66%;animation-duration:6s;animation-delay:-3s"><svg width="90" height="41" viewBox="8 9 48 22" aria-hidden="true"><path d="M10 20 C18 12 32 11 44 16 L54 11 L51 20 L54 29 L44 24 C32 29 18 28 10 20 Z" fill="#C9D6DF" fill-opacity="0.6"/></svg></div>
+  <div class="swim" style="top:74%;animation-duration:8s;animation-delay:-6s"><svg width="52" height="24" viewBox="8 9 48 22" aria-hidden="true"><path d="M10 20 C18 12 32 11 44 16 L54 11 L51 20 L54 29 L44 24 C32 29 18 28 10 20 Z" fill="#C9D6DF" fill-opacity="0.4"/></svg></div>
+  <div class="swim" style="top:34%;animation-duration:11s;animation-delay:-8s"><svg width="36" height="16" viewBox="8 9 48 22" aria-hidden="true"><path d="M10 20 C18 12 32 11 44 16 L54 11 L51 20 L54 29 L44 24 C32 29 18 28 10 20 Z" fill="#C9D6DF" fill-opacity="0.3"/></svg></div>
+  <svg class="sea back" viewBox="0 0 800 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C50 15 150 15 200 40 C250 65 350 65 400 40 C450 15 550 15 600 40 C650 65 750 65 800 40 L800 140 L0 140 Z" fill="#4F93AE"/></svg>
+  <svg class="sea" viewBox="0 0 800 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C50 15 150 15 200 40 C250 65 350 65 400 40 C450 15 550 15 600 40 C650 65 750 65 800 40 L800 140 L0 140 Z" fill="#E9F1F5"/></svg>
+  <div class="logo-big"><svg width="76" height="42" viewBox="0 0 72 40" aria-hidden="true"><path d="M4 20 C14 6 34 4 52 12 L66 4 L62 20 L66 36 L52 28 C34 36 14 34 4 20 Z" fill="#C9D6DF"/><path d="M14 18 C26 13 40 13 52 16" stroke="#5E8FA8" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="13" cy="19" r="2.6" fill="#0B2A3F"/></svg></div>
+  <div class="name">TARIF IBN MALEK</div>
+  <div class="tag">Pêche de la sardine</div>
+  <div class="credit">Créé par <b>Mohamed Doukkani</b></div>
+</div>
+<script>
+(function () {
+  var splash = document.getElementById('splash');
+  // sessionStorage lives as long as the app is open, so the splash shows once per launch and not on each tab change
+  if (sessionStorage.getItem('tim_splash')) { splash.remove(); return; }
+  sessionStorage.setItem('tim_splash', '1');
+  function close() {
+    splash.classList.add('hide');
+    setTimeout(function () { splash.remove(); }, 500);
+  }
+  splash.addEventListener('click', close);
+  setTimeout(close, 2500);
+})();
+</script>
 <div class="app">
 
   <header>
