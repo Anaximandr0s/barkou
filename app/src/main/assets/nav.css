@@ -4,3 +4,4 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .tabs a svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabs a[aria-current="page"] { color: #0E6B78; }
 .tabs a[aria-current="page"] svg { stroke-width: 2.6; }
+body.typing .tabs { display: none; }
