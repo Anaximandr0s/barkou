@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#0B2A3F</color>
+    <color name="sea">#E9F1F5</color>
+    <color name="ic_launcher_background">#0B2A3F</color>
+
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:navigationBarColor">@color/navy</item>
+        <item name="android:windowBackground">@color/sea</item>
+        <item name="android:colorPrimary">@color/navy</item>
+        <item name="android:colorAccent">#0E6B78</item>
+    </style>
+</resources>
