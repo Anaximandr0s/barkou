@@ -7,8 +7,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /**
- * Barkou — calculateur des parts (pêche de la sardine).
- * L'interface est dans app/src/main/assets/index.html et fonctionne sans Internet.
+ * Hosts the offline web interface from app/src/main/assets in a WebView.
  */
 public class MainActivity extends Activity {
 
@@ -23,9 +22,9 @@ public class MainActivity extends Activity {
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);   // garde le dernier montant et nombre de parts
+        s.setDomStorageEnabled(true);   // localStorage keeps the boat name, last inputs and saved trips
         s.setAllowFileAccess(true);
-        s.setTextZoom(100);             // mise en page stable quelle que soit la taille de police du téléphone
+        s.setTextZoom(100);             // keeps the layout stable whatever the phone's font size setting
 
         web.setBackgroundColor(0xFFE9F1F5);
         setContentView(web);
