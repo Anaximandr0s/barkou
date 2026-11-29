@@ -140,3 +140,10 @@ test('core.js attaches to the page as window.Core when there is no module system
   vm.runInNewContext(src, page);
   assert.equal(typeof page.Core.formatMoney, 'function');
 });
+
+test('cleanBoatName trims, collapses spaces and caps the length', () => {
+  assert.equal(Core.cleanBoatName('  Ibn   Malek \n'), 'Ibn Malek');
+  assert.equal(Core.cleanBoatName(''), '');
+  assert.equal(Core.cleanBoatName(null), '');
+  assert.equal(Core.cleanBoatName('x'.repeat(50)).length, 30);
+});
