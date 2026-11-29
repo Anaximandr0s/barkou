@@ -8,18 +8,30 @@ android {
 
     defaultConfig {
         applicationId = "ma.ibnmalek.tarif"
-        minSdk = 21          // Android 5.0 et plus
+        minSdk = 21
         targetSdk = 34
         versionCode = 3
         versionName = "1.2"
     }
 
+    // Every release must use the same key, or Android refuses the update and users must uninstall (losing saved trips).
+    // Without BARKOU_KEYSTORE the release APK is left unsigned instead of falling back to a throwaway debug key.
+    val keystore = System.getenv("BARKOU_KEYSTORE")
+    if (keystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("BARKOU_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BARKOU_KEY_ALIAS")
+                keyPassword = System.getenv("BARKOU_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signé avec la clé de debug pour pouvoir installer l'APK directement.
-            // Pour publier sur Google Play, remplacez par votre propre clé.
-            signingConfig = signingConfigs.getByName("debug")
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 
