@@ -7,7 +7,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /**
- * TARIF IBN MALEK — calculateur des parts (pêche de la sardine).
+ * Barkou — calculateur des parts (pêche de la sardine).
  * L'interface est dans app/src/main/assets/index.html et fonctionne sans Internet.
  */
 public class MainActivity extends Activity {
