@@ -74,6 +74,7 @@
 </style>
 <link rel="stylesheet" href="nav.css">
 <script src="core.js"></script>
+<script src="backup.js"></script>
 <link rel="stylesheet" href="boat.css">
 <link rel="stylesheet" href="suggest.css">
 <script src="suggest.js"></script>
@@ -282,6 +283,7 @@
     var list = loadSorties().filter(function (r) { return r.id !== record.id; });
     list.push(record);
     localStorage.setItem(SORTIES, JSON.stringify(list));
+    Backup.save();
     state = emptyDraft(); save();
     location.href = 'historique.html';
   });
