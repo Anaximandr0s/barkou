@@ -45,16 +45,21 @@
 
   input.box { min-width: 0; height: 46px; border: 2px solid var(--line); border-radius: 12px; padding: 0 10px; font: 600 16px var(--font); color: var(--ink); background: #fff; outline: none; }
   input.box:focus { border-color: var(--teal); }
-  .fish { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--rest, #DCE7ED); }
+  .fish { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 36px; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--rest, #DCE7ED); }
   .fish input.box { width: 100%; }
-  .fish .name { grid-column: 1 / 3; }
+  .fish .name { grid-column: 1 / 4; }
+  .fish label.price-l { grid-column: 3 / 5; }
+  .fish input.amara { border-color: #E6C46A; background: #FFFBEF; }
+  .fish .sub small { display: block; margin-top: 2px; font-size: 12px; }
+  .fish .sub .err { color: var(--red); font-weight: 600; }
+  .gross { text-align: right; font-size: 12px; color: var(--muted); margin: -2px 0 2px; }
   .add-exp > div, .fish .name { min-width: 0; }
   .add-exp > div input.box { width: 100%; }
-  .fish .sub { grid-column: 1 / 3; font-size: 13px; color: var(--muted); }
+  .fish .sub { grid-column: 1 / 5; font-size: 13px; color: var(--muted); }
   .fish .sub .num { color: var(--ink); font-size: 15px; }
   .fish label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--label); }
   .del { width: 36px; height: 36px; border: 0; border-radius: 10px; background: var(--sea); color: var(--red); font-size: 20px; cursor: pointer; align-self: center; }
-  .fish .del { grid-row: 1; grid-column: 3; }
+  .fish .del { grid-row: 1; grid-column: 4; }
   .btn { width: 100%; height: 48px; border: 0; border-radius: 14px; background: var(--sea); color: var(--ink); font: 600 15px var(--font); cursor: pointer; }
   .btn.primary { background: var(--teal); color: #fff; width: auto; padding: 0 16px; height: 46px; }
 
@@ -92,6 +97,7 @@
 
   <section class="card summary">
     <div class="line"><span>Total poissons</span><span class="num"><span id="sumFish">0,00</span> DH</span></div>
+    <div class="gross" id="sumGross" hidden></div>
     <div class="line minus"><span>− Total dépenses</span><span class="num"><span id="sumExp">0,00</span> DH</span></div>
     <div class="line net"><span>Reste à partager</span><span class="num"><span id="sumNet">0,00</span> DH</span></div>
 
@@ -166,6 +172,8 @@
 
   function renderTotals(exceptSplit) {
     $('sumFish').textContent = fmt(fishTotal(state.fish));
+    $('sumGross').hidden = !(Core.amaraBoxes(state.fish) > 0);
+    $('sumGross').textContent = 'Sans amara : ' + fmt(Core.fishWithoutAmara(state.fish)) + ' DH';
     $('fishTotal').textContent = fmt(fishTotal(state.fish));
     $('sumExp').textContent = fmt(expTotal(state.exp));
     $('expTotal').textContent = fmt(expTotal(state.exp));
@@ -184,27 +192,36 @@
       row.innerHTML =
         '<div class="name"><input class="box fname" placeholder="Type de poisson (facultatif)" autocomplete="off"></div>' +
         '<button type="button" class="del" aria-label="Supprimer">×</button>' +
-        '<label>Caisses (sondouq)<input class="box boxes" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
-        '<label>Prix d\'une caisse (DH)<input class="box price" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
-        '<div class="sub">Total : <span class="num line-total"></span> DH</div>';
+        '<label>Caisses<input class="box boxes" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
+        '<label>Amara<input class="box amara" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
+        '<label class="price-l">Prix d\'une caisse (DH)<input class="box price" inputmode="decimal" placeholder="0" autocomplete="off"></label>' +
+        '<div class="sub"></div>';
       var name = row.querySelector('.fname'), boxes = row.querySelector('.boxes'), price = row.querySelector('.price');
-      name.value = f.name; boxes.value = f.boxes; price.value = f.price;
-      var lineTotal = row.querySelector('.line-total');
+      var amara = row.querySelector('.amara'), sub = row.querySelector('.sub');
+      name.value = f.name; boxes.value = f.boxes; amara.value = f.amara || ''; price.value = f.price;
+      function showTotal() {
+        if (Core.amaraTooBig(f)) { sub.innerHTML = '<span class="err">L\'amara dépasse le nombre de caisses.</span>'; return; }
+        sub.innerHTML = parse(f.amara) > 0
+          ? 'Avec amara : <span class="num">' + fmt(Core.fishLineTotal(f)) + '</span> DH' +
+            '<small>Sans amara : ' + fmt(Core.fishLineWithoutAmara(f)) + ' DH</small>'
+          : 'Total : <span class="num">' + fmt(Core.fishLineTotal(f)) + '</span> DH';
+      }
       function update() {
-        f.name = name.value; f.boxes = boxes.value; f.price = price.value;
-        lineTotal.textContent = fmt(parse(f.boxes) * parse(f.price));
+        f.name = name.value; f.boxes = boxes.value; f.amara = amara.value; f.price = price.value;
+        showTotal();
         msgEl.hidden = true;
         resplit();
       }
       name.addEventListener('input', update);
       boxes.addEventListener('input', update);
+      amara.addEventListener('input', update);
       price.addEventListener('input', update);
       Suggest.attach(name, 'fish', function () { update(); boxes.focus(); });
       row.querySelector('.del').addEventListener('click', function () {
         state.fish.splice(i, 1);
         renderFish(); resplit();
       });
-      lineTotal.textContent = fmt(parse(f.boxes) * parse(f.price));
+      showTotal();
       list.appendChild(row);
     });
   }
@@ -267,6 +284,11 @@
   }
 
   $('save').addEventListener('click', function () {
+    if (state.fish.some(Core.amaraTooBig)) {
+      msgEl.textContent = 'L\'amara ne peut pas dépasser le nombre de caisses.';
+      msgEl.hidden = false;
+      return;
+    }
     if (!(fishTotal(state.fish) > 0)) {
       msgEl.textContent = 'Ajoutez au moins un poisson avec le nombre de caisses et le prix.';
       msgEl.hidden = false;
@@ -276,7 +298,8 @@
       id: state.editId || Date.now().toString(36),
       title: state.title.trim(),
       date: state.date || today(),
-      fish: state.fish.filter(function (f) { return parse(f.boxes) * parse(f.price) > 0; }),
+      // an all-amara line pays nothing but is kept so the number of amara boxes stays on record
+      fish: state.fish.filter(function (f) { return Core.fishLineWithoutAmara(f) > 0; }),
       exp: state.exp,
       split: state.split
     };
