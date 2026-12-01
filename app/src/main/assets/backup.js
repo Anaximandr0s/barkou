@@ -65,4 +65,8 @@
     inApp: !!bridge, save: save, share: share, restore: restore, message: message, lastSaved: lastSaved,
     onSaved: onSaved, onRestore: onRestore
   };
+
+  // Trips saved before 1.4.0 have no copy until the next change; make it now.
+  // A fresh install has no trips, so this never writes an empty file before a restore.
+  if (bridge && !localStorage.getItem(SAVED_AT) && trips().length) save();
 })();
