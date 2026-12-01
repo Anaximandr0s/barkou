@@ -13,7 +13,7 @@
 
 [**Download the APK**](https://github.com/Anaximandr0s/barkou/releases/latest) · [Changelog](CHANGELOG.md)
 
-<img src="docs/images/demo.gif" width="300" alt="Demo: enter the boat name, see each sailor's share, the trip summary and saved trips">
+<img src="docs/images/demo.gif" width="300" alt="Demo: enter the boat name and the crew shares, add an expense from the suggestions, save the trip, then see the stats and the trips where Taxe was paid">
 
 </div>
 
