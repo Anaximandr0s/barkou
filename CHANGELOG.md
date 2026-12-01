@@ -3,6 +3,12 @@
 All notable changes to Barkou are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Each release on GitHub has the APK attached.
 
+## [1.4.1] - 2026-12-01
+
+### Fixed
+- Trips saved before 1.4.0 are copied to the backup file as soon as the app opens. Before, the copy
+  was only made at the next save, so uninstalling right after updating still lost them.
+
 ## [1.4.0] - 2026-12-01
 
 Installs over 1.3.0 and keeps the saved trips.
@@ -75,6 +81,7 @@ First version, as Tarif Ibn Malek.
 - "Gâteau des parts" chart showing the selected share against the whole catch.
 - Works offline and remembers the last amount and number of parts.
 
+[1.4.1]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.4.1
 [1.4.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.2.0
