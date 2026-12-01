@@ -13,7 +13,7 @@
 
 [**Download the APK**](https://github.com/Anaximandr0s/barkou/releases/latest) · [Changelog](CHANGELOG.md)
 
-<img src="docs/images/demo.gif" width="300" alt="Demo: enter the boat name and the crew shares, add an expense from the suggestions, save the trip, then see the stats and the trips where Taxe was paid">
+<img src="docs/images/demo.gif" width="300" alt="Demo: enter the boat name and the crew shares, a trip with amara boxes, add an expense from the suggestions, save the trip, then see the stats and the trips where Taxe was paid">
 
 </div>
 
@@ -31,13 +31,13 @@ that shows each share. It is used today by fishing boats in Safi.
 
 ## Screenshots
 
-| First launch | Crew shares | Parts cake | Trip | Saved trips |
+| Crew shares | Trip with amara | Saved trips | Stats | Income per fish |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/images/welcome.png" width="160" alt="Welcome screen asking for the boat name, with a restore option"> | <img src="docs/images/equipage.png" width="160" alt="Crew page with total and number of parts"> | <img src="docs/images/parts.png" width="160" alt="Parts cake chart and amount per sailor"> | <img src="docs/images/sortie.png" width="160" alt="Trip page with fish, expenses and split"> | <img src="docs/images/historique.png" width="160" alt="List of saved trips"> |
+| <img src="docs/images/equipage.png" width="160" alt="Crew page with total and number of parts"> | <img src="docs/images/sortie.png" width="160" alt="Trip page: Sardine line with 120 boxes, 20 amara, shown with and without amara"> | <img src="docs/images/historique.png" width="160" alt="Saved trips, with the amara boxes noted under the fish total"> | <img src="docs/images/stats.png" width="160" alt="Stats page: totals for the last month and spending by expense type"> | <img src="docs/images/stats-poissons.png" width="160" alt="Stats page: income and paid boxes per fish type"> |
 
-| Stats | One expense | Name suggestions | Backup |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/images/stats.png" width="160" alt="Stats page: totals for the last month and spending by expense type"> | <img src="docs/images/depense.png" width="160" alt="Detail of the Taxe expense: total, count and the trips it was paid on"> | <img src="docs/images/suggestions.png" width="160" alt="Typing gasoil suggests the existing name Gazoil"> | <img src="docs/images/sauvegarde.png" width="160" alt="Backup card in Historique with share and restore buttons"> |
+| First launch | Parts cake | One expense | Name suggestions | Backup |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="docs/images/welcome.png" width="160" alt="Welcome screen asking for the boat name, with a restore option"> | <img src="docs/images/parts.png" width="160" alt="Parts cake chart and amount per sailor"> | <img src="docs/images/depense.png" width="160" alt="Detail of the Taxe expense: total, count and the trips it was paid on"> | <img src="docs/images/suggestions.png" width="160" alt="Typing gasoil suggests the existing name Gazoil"> | <img src="docs/images/sauvegarde.png" width="160" alt="Backup card in Historique with share and restore buttons"> |
 
 ## Features
 
@@ -47,12 +47,15 @@ that shows each share. It is used today by fishing boats in Safi.
   directly, and the total follows.
 - **Gâteau des parts**: a ring chart with one slice per part, highlighting the selected share.
 - **Sortie (trip)**: fish (boxes × price per box) minus expenses gives the amount to share between
-  Patron, Bahria and Gazoil. Patron and Bahria always get the same amount; edit any of the three and
+  Patron, Bahria and Gazoil. Each fish line has an **Amara** field: boxes used to fill up the other
+  boxes, which are not paid. 300 boxes with 60 amara at 200 DH are worth (300 − 60) × 200 = 48 000 DH;
+  the line shows the amount with amara and, smaller, without amara. Patron and Bahria always get the same amount; edit any of the three and
   the others adjust.
-- **Historique**: save a trip with a name and date, reopen it to edit, or delete it.
+- **Historique**: save a trip with a name and date, reopen it to edit, or delete it. A trip with amara
+  shows the number of amara boxes and the amount without amara under its fish total.
 - **Stats**: for the last month, 6 months, year or all time, the fish sold, expenses, amount shared
   and Patron / Bahria / Gazoil totals; spending per expense type (Gazoil, Taxe, Glace…) and income
-  per fish type. Tap a type to see every trip it was entered in, then tap a trip to open it.
+  per fish type. Stats count only the amount with amara and the paid boxes. Tap a type to see every trip it was entered in, then tap a trip to open it.
 - **Name suggestions**: expense and fish names already used appear as buttons while typing, and a
   close spelling ("gasoil") is offered as the known one ("Gazoil"). Names differing only by case,
   accents or a final s count as one type, and a type can be renamed in all trips to merge two
@@ -130,8 +133,9 @@ npm test
 
 Unit tests use Node's built-in test runner and coverage tool, so there are no npm dependencies.
 They cover share values (for example 11 000 DH over 61 parts gives 180,33 DH per part), the
-Patron / Bahria / Gazoil split, French number parsing and formatting, trip sorting, grouping of
-expense names ("Taxe", "taxes" and "TAXE" are one type), stats periods, and reading and merging backups.
+Patron / Bahria / Gazoil split, amara boxes ((300 − 60) × 200 DH = 48 000 DH), French number parsing
+and formatting, trip sorting, grouping of expense names ("Taxe", "taxes" and "TAXE" are one type),
+stats periods, and reading and merging backups.
 Measured coverage of `core.js`: 99% of lines, 98% of branches, 100% of functions. The run fails below 90%.
 
 GitHub Actions:
