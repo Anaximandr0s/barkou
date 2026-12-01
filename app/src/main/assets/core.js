@@ -27,8 +27,19 @@
   function totalFromUnit(unit, parts) { return round2(unit * parts); }
   function shareFraction(multiplier, parts) { return parts > 0 ? Math.min(multiplier / parts, 1) : 0; }
 
+  // Amara boxes are used to fill up the other boxes, so they are not paid.
+  function paidBoxes(f) { return Math.max(0, amount(f.boxes) - amount(f.amara)); }
+  function fishLineTotal(f) { return paidBoxes(f) * amount(f.price); }
+  function fishLineWithoutAmara(f) { return amount(f.boxes) * amount(f.price); }
+  function amaraTooBig(f) { return amount(f.amara) > amount(f.boxes); }
   function fishTotal(fish) {
-    return fish.reduce(function (t, f) { return t + amount(f.boxes) * amount(f.price); }, 0);
+    return fish.reduce(function (t, f) { return t + fishLineTotal(f); }, 0);
+  }
+  function fishWithoutAmara(fish) {
+    return fish.reduce(function (t, f) { return t + fishLineWithoutAmara(f); }, 0);
+  }
+  function amaraBoxes(fish) {
+    return fish.reduce(function (t, f) { return t + amount(f.boxes) - paidBoxes(f); }, 0);
   }
   function expensesTotal(exp) { return exp.reduce(function (t, e) { return t + e.amount; }, 0); }
 
@@ -91,15 +102,15 @@
     var byKey = {}, groups = [];
     sorties.forEach(function (s) {
       (s[kind] || []).forEach(function (line) {
-        var value = kind === 'exp' ? line.amount : amount(line.boxes) * amount(line.price);
+        var value = kind === 'exp' ? line.amount : fishLineTotal(line);
         if (!(value > 0)) return;
         var label = lineLabel(line), key = nameKey(label);
         var g = byKey[key];
         if (!g) { g = byKey[key] = { key: key, spellings: {}, total: 0, boxes: 0, items: [] }; groups.push(g); }
         g.spellings[label] = (g.spellings[label] || 0) + 1;
         g.total += value;
-        g.boxes += kind === 'fish' ? amount(line.boxes) : 0;
-        g.items.push({ id: s.id, date: s.date, title: s.title, value: value, boxes: amount(line.boxes) });
+        g.boxes += kind === 'fish' ? paidBoxes(line) : 0;
+        g.items.push({ id: s.id, date: s.date, title: s.title, value: value, boxes: paidBoxes(line) });
       });
     });
     groups.forEach(function (g) {
@@ -161,6 +172,8 @@
     formatPercent: formatPercent, formatDate: formatDate, isoDay: isoDay,
     unitValue: unitValue, totalFromUnit: totalFromUnit, shareFraction: shareFraction,
     fishTotal: fishTotal, expensesTotal: expensesTotal,
+    paidBoxes: paidBoxes, fishLineTotal: fishLineTotal, fishLineWithoutAmara: fishLineWithoutAmara,
+    amaraTooBig: amaraTooBig, fishWithoutAmara: fishWithoutAmara, amaraBoxes: amaraBoxes,
     splitEqual: splitEqual, splitAfterEdit: splitAfterEdit,
     newestFirst: newestFirst, cleanBoatName: cleanBoatName, BOAT_NAME_MAX: BOAT_NAME_MAX,
     cleanName: cleanName, nameKey: nameKey, editDistance: editDistance,

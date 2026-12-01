@@ -254,3 +254,41 @@ test('mergeBackup adds missing trips and keeps the ones already on the phone', (
   assert.equal(m.added, 1);
   assert.deepEqual(m.list.map(t => [t.id, Core.expensesTotal(t.exp)]), [['a', 999], ['b', 0]]);
 });
+
+test('amara boxes are not paid: (300 - 60) x 200', () => {
+  const line = { name: 'Sardine', boxes: '300', amara: '60', price: '200' };
+  assert.equal(Core.paidBoxes(line), 240);
+  assert.equal(Core.fishLineTotal(line), 48000);
+  assert.equal(Core.fishLineWithoutAmara(line), 60000);
+  assert.equal(Core.amaraTooBig(line), false);
+});
+
+test('a fish line without amara, as saved before 1.5.0, is paid in full', () => {
+  const line = { name: 'Sardine', boxes: '120', price: '85' };
+  assert.equal(Core.fishLineTotal(line), 10200);
+  assert.equal(Core.fishLineWithoutAmara(line), 10200);
+  assert.equal(Core.amaraBoxes([line]), 0);
+});
+
+test('amara bigger than the boxes is flagged and pays nothing', () => {
+  const line = { boxes: '10', amara: '20', price: '5' };
+  assert.equal(Core.amaraTooBig(line), true);
+  assert.equal(Core.paidBoxes(line), 0);
+  assert.equal(Core.amaraBoxes([line]), 10);
+});
+
+test('trip totals with and without amara', () => {
+  const fish = [
+    { name: 'Sardine', boxes: '300', amara: '60', price: '200' },
+    { name: 'Maquereau', boxes: '15', amara: '', price: '140' }
+  ];
+  assert.equal(Core.fishTotal(fish), 48000 + 2100);
+  assert.equal(Core.fishWithoutAmara(fish), 60000 + 2100);
+  assert.equal(Core.amaraBoxes(fish), 60);
+});
+
+test('stats count only the paid boxes and amounts', () => {
+  const trips = [trip('a', '2026-11-01', [], [{ name: 'Sardine', boxes: '300', amara: '60', price: '200' }])];
+  const g = Core.groupLines(trips, 'fish')[0];
+  assert.deepEqual([g.total, g.boxes, g.items[0].boxes], [48000, 240, 240]);
+});
