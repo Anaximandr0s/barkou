@@ -33,7 +33,11 @@ that shows each share. It is used today by fishing boats in Safi.
 
 | First launch | Crew shares | Parts cake | Trip | Saved trips |
 |:---:|:---:|:---:|:---:|:---:|
-| <img src="docs/images/welcome.png" width="160" alt="Welcome screen asking for the boat name"> | <img src="docs/images/equipage.png" width="160" alt="Crew page with total and number of parts"> | <img src="docs/images/parts.png" width="160" alt="Parts cake chart and amount per sailor"> | <img src="docs/images/sortie.png" width="160" alt="Trip page with fish, expenses and split"> | <img src="docs/images/historique.png" width="160" alt="List of saved trips"> |
+| <img src="docs/images/welcome.png" width="160" alt="Welcome screen asking for the boat name, with a restore option"> | <img src="docs/images/equipage.png" width="160" alt="Crew page with total and number of parts"> | <img src="docs/images/parts.png" width="160" alt="Parts cake chart and amount per sailor"> | <img src="docs/images/sortie.png" width="160" alt="Trip page with fish, expenses and split"> | <img src="docs/images/historique.png" width="160" alt="List of saved trips"> |
+
+| Stats | One expense | Name suggestions | Backup |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/stats.png" width="160" alt="Stats page: totals for the last month and spending by expense type"> | <img src="docs/images/depense.png" width="160" alt="Detail of the Taxe expense: total, count and the trips it was paid on"> | <img src="docs/images/suggestions.png" width="160" alt="Typing gasoil suggests the existing name Gazoil"> | <img src="docs/images/sauvegarde.png" width="160" alt="Backup card in Historique with share and restore buttons"> |
 
 ## Features
 
@@ -46,7 +50,19 @@ that shows each share. It is used today by fishing boats in Safi.
   Patron, Bahria and Gazoil. Patron and Bahria always get the same amount; edit any of the three and
   the others adjust.
 - **Historique**: save a trip with a name and date, reopen it to edit, or delete it.
-- Works with no Internet connection and asks for no permissions. Data stays on the phone.
+- **Stats**: for the last month, 6 months, year or all time, the fish sold, expenses, amount shared
+  and Patron / Bahria / Gazoil totals; spending per expense type (Gazoil, Taxe, Glace…) and income
+  per fish type. Tap a type to see every trip it was entered in, then tap a trip to open it.
+- **Name suggestions**: expense and fish names already used appear as buttons while typing, and a
+  close spelling ("gasoil") is offered as the known one ("Gazoil"). Names differing only by case,
+  accents or a final s count as one type, and a type can be renamed in all trips to merge two
+  spellings.
+- **Backup**: every save also writes `Documents/Barkou/barkou-sauvegarde.json`, which Android keeps
+  when the app is uninstalled. After reinstalling, "Restaurer mes données" (on the welcome screen or
+  in Historique) reads it back. The file can also be sent with WhatsApp, Drive or any app from the
+  share sheet. No account and no Internet.
+- Works with no Internet connection. Data stays on the phone. On Android 6 to 9 the app asks once
+  for storage access, to write the backup file.
 
 The interface is in French, the language used for this work at the port.
 
@@ -55,6 +71,7 @@ The interface is in French, the language used for this work at the port.
 1. On the phone, open the [latest release](https://github.com/Anaximandr0s/barkou/releases/latest) and download `Barkou-vX.Y.Z.apk`.
 2. Open the file and allow "install from unknown sources" if Android asks.
 
+Updating from 1.3.0 or later: install the new APK over the old one; saved trips are kept.
 Updating from Tarif Ibn Malek (1.2 or older): uninstall the old app first. See the
 [1.3.0 notes](CHANGELOG.md#130---2026-11-29).
 
@@ -76,18 +93,30 @@ APK, so nothing is downloaded at run time.
 
 ```
 app/src/main/assets/
-  core.js         calculations: parsing, money formatting, crew shares, trip split, sorting
+  core.js         calculations: parsing, money formatting, crew shares, trip split, sorting,
+                  grouping expenses by name, stats periods, backup parsing and merging
   boat.js         first-launch boat name screen and header title
+  suggest.js      buttons with names already used, under a text field
+  backup.js       saves, shares and restores the backup through the Android bridge
   index.html      Équipage page (crew shares and parts cake)
   depenses.html   Sortie page (fish, expenses, Patron / Bahria / Gazoil)
-  historique.html Historique page (saved trips)
-app/src/main/java/.../MainActivity.java   WebView host, back button handling
+  historique.html Historique page (saved trips, backup)
+  stats.html      Stats page (totals per period, per expense and fish type)
+app/src/main/java/.../MainActivity.java   WebView host, back button, bridge for backup.js
+app/src/main/java/.../BackupFile.java     writes Documents/Barkou/barkou-sauvegarde.json
+app/src/main/java/.../BackupProvider.java lends the file to the app chosen in the share sheet
 tests/core.test.js                        unit tests for core.js
 ```
 
 All money logic lives in `core.js` as pure functions with no access to the page, so it can be tested
-in Node and reused by the three pages. The pages only read inputs, call `core.js`, and render.
+in Node and reused by every page. The pages only read inputs, call `core.js`, and render.
 Data (boat name, last inputs, draft trip, saved trips) is kept in the WebView's `localStorage`.
+
+Android deletes `localStorage` with the app, so each change to the saved trips is also written to a
+file in the shared Documents folder: through `MediaStore` on Android 10+, and as a plain file on
+older versions. A reinstalled app cannot read a file created by its previous install, so restoring
+uses the system file picker; the picked file then receives the later copies. Restoring adds the
+trips missing from the phone and never removes or overwrites one.
 
 Why a WebView instead of native views: the app needs no device APIs, and HTML/SVG keeps the layout and
 the chart simple to change. The JavaScript is written in ES5 so it runs on the WebView of Android 5.0,
@@ -101,8 +130,9 @@ npm test
 
 Unit tests use Node's built-in test runner and coverage tool, so there are no npm dependencies.
 They cover share values (for example 11 000 DH over 61 parts gives 180,33 DH per part), the
-Patron / Bahria / Gazoil split, French number parsing and formatting, and trip sorting.
-Measured coverage of `core.js`: 98% of lines, 95% of branches, 100% of functions. The run fails below 90%.
+Patron / Bahria / Gazoil split, French number parsing and formatting, trip sorting, grouping of
+expense names ("Taxe", "taxes" and "TAXE" are one type), stats periods, and reading and merging backups.
+Measured coverage of `core.js`: 99% of lines, 98% of branches, 100% of functions. The run fails below 90%.
 
 GitHub Actions:
 - **CI** (every pull request and push to `main`): unit tests with the coverage gate, Android lint,
@@ -117,9 +147,11 @@ To sign a release build locally, set `BARKOU_KEYSTORE`, `BARKOU_KEYSTORE_PASSWOR
 ## Limits
 
 - The page code (DOM wiring in the HTML files) and the Java host are not covered by automated tests;
-  they are checked by hand on an Android emulator.
-- Data lives only on the phone. Uninstalling the app or clearing its data deletes the saved trips,
-  and there is no export yet.
+  they are checked by hand on Android 10 and 14 emulators.
+- The backup is a file on the same phone. If the phone is lost, only a copy sent with "Envoyer une
+  copie" survives. Deleting the file from Documents/Barkou deletes the backup.
+- The backup file is plain JSON in shared storage: apps allowed to read the phone's files can read it.
+- After a reinstall, restoring needs one tap and the choice of the file; it is not automatic.
 - The share sizes (¼ to 5 parts) and the three-way Patron / Bahria / Gazoil split follow the practice
   of the boats it was built with; other ports may share differently.
 - Not published on Google Play; installed from the APK.
