@@ -1,0 +1,6 @@
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chips:empty { display: none; }
+.chip { border: 1px solid #C9D6DF; background: #E9F1F5; color: #0B2A3F; border-radius: 999px; padding: 7px 12px; font: 600 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; }
+.chip small { color: #4D6B7C; font-weight: 500; }
+.chip.maybe { background: #FFF4D6; border-color: #E6C46A; }
+.chips-hint { flex: 1 1 100%; font-size: 12px; color: #7A5A00; }
