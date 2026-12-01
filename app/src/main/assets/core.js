@@ -48,6 +48,113 @@
   var BOAT_NAME_MAX = 30;
   function cleanBoatName(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, BOAT_NAME_MAX); }
 
+  function cleanName(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+
+  // Names are typed by hand each trip, so "Taxe", " taxes" and "TAXE" must count as one expense.
+  function nameKey(s) {
+    var k = cleanName(s).toLowerCase();
+    if (k.normalize) k = k.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (k.length > 3) k = k.replace(/[sx]$/, '');
+    return k;
+  }
+
+  function editDistance(a, b) {
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  var PERIOD_MONTHS = { m1: 1, m6: 6, y1: 12 };
+  // First ISO day inside the period ending today, or '' for all time.
+  function periodStart(period, today) {
+    var months = PERIOD_MONTHS[period];
+    if (!months) return '';
+    return isoDay(new Date(today.getFullYear(), today.getMonth() - months, today.getDate()));
+  }
+  function inPeriod(sorties, period, today) {
+    var start = periodStart(period, today);
+    return sorties.filter(function (s) { return !start || s.date >= start; });
+  }
+
+  var NO_NAME = 'Sans nom';
+  function lineLabel(line) { return cleanName(line.name) || NO_NAME; }
+  // Groups the expense ('exp') or fish ('fish') lines of all trips by name key, biggest total first.
+  // Each group is labelled with its most used spelling and lists the trips it appears in, newest first.
+  function groupLines(sorties, kind) {
+    var byKey = {}, groups = [];
+    sorties.forEach(function (s) {
+      (s[kind] || []).forEach(function (line) {
+        var value = kind === 'exp' ? line.amount : amount(line.boxes) * amount(line.price);
+        if (!(value > 0)) return;
+        var label = lineLabel(line), key = nameKey(label);
+        var g = byKey[key];
+        if (!g) { g = byKey[key] = { key: key, spellings: {}, total: 0, boxes: 0, items: [] }; groups.push(g); }
+        g.spellings[label] = (g.spellings[label] || 0) + 1;
+        g.total += value;
+        g.boxes += kind === 'fish' ? amount(line.boxes) : 0;
+        g.items.push({ id: s.id, date: s.date, title: s.title, value: value, boxes: amount(line.boxes) });
+      });
+    });
+    groups.forEach(function (g) {
+      g.label = Object.keys(g.spellings).sort(function (a, b) { return g.spellings[b] - g.spellings[a]; })[0];
+      g.items.sort(newestFirst);
+    });
+    return groups.sort(function (a, b) { return b.total - a.total; });
+  }
+
+  // Names already used, most used first; a typo within 2 letters of a known name is offered as "maybe".
+  function suggestNames(text, sorties, kind, max) {
+    var used = groupLines(sorties, kind)
+      .filter(function (g) { return g.label !== NO_NAME; })
+      .sort(function (a, b) { return b.items.length - a.items.length; });
+    var q = nameKey(text);
+    if (!q) return { matches: used.slice(0, max), maybe: [] };
+    var matches = used.filter(function (g) { return g.key.indexOf(q) !== -1; });
+    var known = matches.some(function (g) { return g.key === q; });
+    var maybe = known || q.length < 4 ? [] : used.filter(function (g) {
+      return matches.indexOf(g) === -1 && editDistance(q, g.key) <= 2;
+    });
+    return { matches: matches.slice(0, max), maybe: maybe.slice(0, 3) };
+  }
+
+  // Renames every line whose key matches, in all trips; picking an existing name merges the two.
+  function renameLines(sorties, kind, key, name) {
+    var count = 0, list = JSON.parse(JSON.stringify(sorties));
+    list.forEach(function (s) {
+      (s[kind] || []).forEach(function (line) {
+        if (nameKey(lineLabel(line)) === key) { line.name = name; count++; }
+      });
+    });
+    return { list: list, count: count };
+  }
+
+  var BACKUP_VERSION = 1;
+  function backupData(boat, sorties, now) {
+    return { app: 'barkou', version: BACKUP_VERSION, savedAt: now.toISOString(), boat: boat, sorties: sorties };
+  }
+  // Returns the backup, or null when the text is not a Barkou backup.
+  function parseBackup(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return null; }
+    if (!data || data.app !== 'barkou' || !Array.isArray(data.sorties)) return null;
+    data.sorties = data.sorties.filter(function (s) { return s && s.id && s.date && Array.isArray(s.fish) && Array.isArray(s.exp); });
+    return data;
+  }
+  // Adds the trips of a backup that are not on the phone yet; a trip already on the phone is kept as is.
+  function mergeBackup(current, incoming) {
+    var ids = {};
+    current.forEach(function (s) { ids[s.id] = true; });
+    var added = incoming.filter(function (s) { return !ids[s.id]; });
+    return { list: current.concat(added), added: added.length };
+  }
+
   var core = {
     parseNumber: parseNumber, amount: amount, round2: round2,
     formatMoney: formatMoney, formatInput: formatInput, formatPlain: formatPlain,
@@ -55,7 +162,11 @@
     unitValue: unitValue, totalFromUnit: totalFromUnit, shareFraction: shareFraction,
     fishTotal: fishTotal, expensesTotal: expensesTotal,
     splitEqual: splitEqual, splitAfterEdit: splitAfterEdit,
-    newestFirst: newestFirst, cleanBoatName: cleanBoatName, BOAT_NAME_MAX: BOAT_NAME_MAX
+    newestFirst: newestFirst, cleanBoatName: cleanBoatName, BOAT_NAME_MAX: BOAT_NAME_MAX,
+    cleanName: cleanName, nameKey: nameKey, editDistance: editDistance,
+    periodStart: periodStart, inPeriod: inPeriod, groupLines: groupLines, NO_NAME: NO_NAME,
+    suggestNames: suggestNames, renameLines: renameLines,
+    backupData: backupData, parseBackup: parseBackup, mergeBackup: mergeBackup
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = core;

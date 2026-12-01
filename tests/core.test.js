@@ -147,3 +147,110 @@ test('cleanBoatName trims, collapses spaces and caps the length', () => {
   assert.equal(Core.cleanBoatName(null), '');
   assert.equal(Core.cleanBoatName('x'.repeat(50)).length, 30);
 });
+
+const trip = (id, date, exp, fish = [], title = '') => ({ id, date, title, exp, fish, split: [0, 0, 0] });
+
+test('nameKey ignores case, accents, spaces and a final s or x', () => {
+  for (const s of ['Taxe', ' taxe ', 'TAXES', 'Taxe ']) assert.equal(Core.nameKey(s), 'taxe');
+  assert.equal(Core.nameKey('Appât'), Core.nameKey('appat'));
+  assert.equal(Core.nameKey('Huile   moteur'), 'huile moteur');
+  assert.equal(Core.nameKey('Gaz'), 'gaz');
+  assert.equal(Core.nameKey(null), '');
+});
+
+test('editDistance counts letter changes', () => {
+  assert.equal(Core.editDistance('gasoil', 'gazoil'), 1);
+  assert.equal(Core.editDistance('glace', 'glace'), 0);
+  assert.equal(Core.editDistance('', 'abc'), 3);
+});
+
+test('periodStart goes back 1, 6 or 12 months; all time has no start', () => {
+  const today = new Date(2026, 11, 1);
+  assert.equal(Core.periodStart('m1', today), '2026-11-01');
+  assert.equal(Core.periodStart('m6', today), '2026-06-01');
+  assert.equal(Core.periodStart('y1', today), '2025-12-01');
+  assert.equal(Core.periodStart('all', today), '');
+});
+
+test('inPeriod keeps trips on or after the start day', () => {
+  const trips = [trip('a', '2026-10-31', []), trip('b', '2026-11-01', []), trip('c', '2026-11-30', [])];
+  const today = new Date(2026, 11, 1);
+  assert.deepEqual(Core.inPeriod(trips, 'm1', today).map(t => t.id), ['b', 'c']);
+  assert.equal(Core.inPeriod(trips, 'all', today).length, 3);
+});
+
+test('groupLines adds up expenses written in different ways', () => {
+  const trips = [
+    trip('a', '2026-11-01', [{ name: 'Taxe', amount: 100 }, { name: 'Glace', amount: 50 }]),
+    trip('b', '2026-11-05', [{ name: 'taxes', amount: 120 }, { name: 'Taxe', amount: 30 }]),
+    trip('c', '2026-11-03', [{ name: 'Glace', amount: 0 }])
+  ];
+  const groups = Core.groupLines(trips, 'exp');
+  assert.deepEqual(groups.map(g => [g.label, g.total, g.items.length]), [['Taxe', 250, 3], ['Glace', 50, 1]]);
+  assert.deepEqual(groups[0].items.map(i => i.id), ['b', 'b', 'a']);
+  assert.deepEqual(groups[0].spellings, { Taxe: 2, taxes: 1 });
+});
+
+test('groupLines totals fish by type, with boxes, and names unnamed fish', () => {
+  const trips = [
+    trip('a', '2026-11-01', [], [{ name: 'Sardine', boxes: '10', price: '100' }, { name: '', boxes: '2', price: '50' }]),
+    trip('b', '2026-11-02', [], [{ name: 'sardine', boxes: '5', price: '80' }, { name: 'Anchois', boxes: '', price: '90' }])
+  ];
+  const groups = Core.groupLines(trips, 'fish');
+  assert.deepEqual(groups.map(g => [g.label, g.total, g.boxes]), [['Sardine', 1400, 15], [Core.NO_NAME, 100, 2]]);
+  assert.deepEqual(Core.groupLines([{ id: 'x', date: '2026-11-01' }], 'exp'), []);
+});
+
+test('suggestNames lists used names, most used first, and matches what is typed', () => {
+  const trips = [
+    trip('a', '2026-11-01', [{ name: 'Gazoil', amount: 900 }, { name: 'Taxe', amount: 100 }]),
+    trip('b', '2026-11-02', [{ name: 'Taxe', amount: 100 }, { name: 'Glace', amount: 50 }])
+  ];
+  assert.deepEqual(Core.suggestNames('', trips, 'exp', 2).matches.map(g => g.label), ['Taxe', 'Gazoil']);
+  assert.deepEqual(Core.suggestNames('taxs', trips, 'exp', 6).matches.map(g => g.label), ['Taxe']);
+  assert.deepEqual(Core.suggestNames('la', trips, 'exp', 6).matches.map(g => g.label), ['Glace']);
+});
+
+test('suggestNames offers close spellings when nothing matches', () => {
+  const trips = [trip('a', '2026-11-01', [{ name: 'Gazoil', amount: 900 }])];
+  const s = Core.suggestNames('gasoill', trips, 'exp', 6);
+  assert.deepEqual(s.matches, []);
+  assert.deepEqual(s.maybe.map(g => g.label), ['Gazoil']);
+  assert.deepEqual(Core.suggestNames('gaz', trips, 'exp', 6).maybe, []);
+  assert.deepEqual(Core.suggestNames('gazoil', trips, 'exp', 6).maybe, []);
+  assert.deepEqual(Core.suggestNames('', [trip('b', '2026-11-01', [], [{ name: '', boxes: '1', price: '1' }])], 'fish', 6).matches, []);
+});
+
+test('renameLines merges two spellings in every trip without changing the input', () => {
+  const trips = [
+    trip('a', '2026-11-01', [{ name: 'Gasoil', amount: 900 }, { name: 'Taxe', amount: 100 }]),
+    trip('b', '2026-11-02', [{ name: 'gasoil', amount: 800 }])
+  ];
+  const r = Core.renameLines(trips, 'exp', 'gasoil', 'Gazoil');
+  assert.equal(r.count, 2);
+  assert.deepEqual(r.list.map(t => t.exp[0].name), ['Gazoil', 'Gazoil']);
+  assert.equal(trips[0].exp[0].name, 'Gasoil');
+  const fish = Core.renameLines([trip('c', '2026-11-03', [], [{ name: '', boxes: '1', price: '1' }])], 'fish', Core.nameKey(Core.NO_NAME), 'Sardine');
+  assert.equal(fish.list[0].fish[0].name, 'Sardine');
+});
+
+test('a backup round-trips and rejects files that are not Barkou backups', () => {
+  const trips = [trip('a', '2026-11-01', [{ name: 'Taxe', amount: 100 }])];
+  const text = JSON.stringify(Core.backupData('Ibn Malek', trips, new Date(Date.UTC(2026, 11, 1))));
+  const data = Core.parseBackup(text);
+  assert.equal(data.boat, 'Ibn Malek');
+  assert.equal(data.savedAt, '2026-12-01T00:00:00.000Z');
+  assert.deepEqual(data.sorties, trips);
+  assert.equal(Core.parseBackup('not json'), null);
+  assert.equal(Core.parseBackup('{"app":"other","sorties":[]}'), null);
+  assert.equal(Core.parseBackup('null'), null);
+  assert.deepEqual(Core.parseBackup(JSON.stringify({ app: 'barkou', sorties: [null, { id: 'x' }, trips[0]] })).sorties, trips);
+});
+
+test('mergeBackup adds missing trips and keeps the ones already on the phone', () => {
+  const phone = [trip('a', '2026-11-01', [{ name: 'Taxe', amount: 999 }])];
+  const file = [trip('a', '2026-11-01', [{ name: 'Taxe', amount: 100 }]), trip('b', '2026-11-02', [])];
+  const m = Core.mergeBackup(phone, file);
+  assert.equal(m.added, 1);
+  assert.deepEqual(m.list.map(t => [t.id, Core.expensesTotal(t.exp)]), [['a', 999], ['b', 0]]);
+});
