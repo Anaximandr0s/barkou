@@ -28,6 +28,7 @@
   .line { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--label); padding: 3px 0; }
   .line .num { color: var(--ink); }
   .line.minus .num { color: var(--red); }
+  .gross { text-align: right; font-size: 12px; color: var(--muted); margin: -1px 0 2px; }
   .line.net { border-top: 2px solid var(--line); margin-top: 6px; padding-top: 8px; font-weight: 700; color: var(--ink); }
   .line.net .num { font-size: 20px; }
   .figures { margin-top: 12px; }
@@ -95,6 +96,13 @@
   function load() { try { return JSON.parse(localStorage.getItem(SORTIES)) || []; } catch (e) { return []; } }
   function store(list) { localStorage.setItem(SORTIES, JSON.stringify(list)); }
 
+  function amaraNote(fish) {
+    var a = Core.amaraBoxes(fish);
+    if (!(a > 0)) return '';
+    return '<div class="gross">Amara : ' + Core.formatPlain(Core.round2(a)) + ' caisse' + (a > 1 ? 's' : '') +
+      ' · Sans amara : ' + fmt(Core.fishWithoutAmara(fish)) + ' DH</div>';
+  }
+
   function open(r) {
     var draft = {
       fish: r.fish.length ? r.fish : [{ name: '', boxes: '', price: '' }],
@@ -120,6 +128,7 @@
         (r.title ? '<div class="date">' + fmtDate(r.date) + '</div>' : '') +
         '<div class="figures">' +
           '<div class="line"><span>Poissons</span><span class="num">' + fmt(f) + ' DH</span></div>' +
+          amaraNote(r.fish) +
           '<div class="line minus"><span>− Dépenses</span><span class="num">' + fmt(e) + ' DH</span></div>' +
           '<div class="line net"><span>Reste</span><span class="num">' + fmt(f - e) + ' DH</span></div>' +
         '</div>' +
