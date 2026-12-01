@@ -41,9 +41,16 @@
   .delete.confirm { background: var(--red); color: #fff; }
   .empty { text-align: center; padding: 32px 20px; color: var(--muted); font-size: 15px; }
   .empty a { display: inline-block; margin-top: 12px; color: var(--teal); font-weight: 700; }
+  .backup p { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .backup p b { color: var(--ink); }
+  .backup .stack { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .backup button { height: 48px; border: 0; border-radius: 12px; font: 600 15px var(--font); cursor: pointer; }
+  .backup .msg { font-weight: 600; color: var(--teal); }
+  .backup .msg.bad { color: var(--red); }
 </style>
 <link rel="stylesheet" href="nav.css">
 <script src="core.js"></script>
+<script src="backup.js"></script>
 <link rel="stylesheet" href="boat.css">
 <script src="keyboard.js" defer></script>
 <script src="boat.js" defer></script>
@@ -56,6 +63,18 @@
     <svg class="wave" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C40 6 80 6 120 20 C160 34 200 34 240 20 C280 6 320 6 360 20 C375 25 385 26 390 25 L390 40 L0 40 Z" fill="#E9F1F5"/></svg>
   </header>
   <div id="list"></div>
+  <section class="card backup">
+    <h2>Sauvegarde</h2>
+    <p>Barkou copie vos sorties dans le fichier <b>Documents/Barkou/barkou-sauvegarde.json</b> du téléphone.
+      Ce fichier reste si l'application est supprimée : après une nouvelle installation, touchez
+      « Restaurer mes données » et choisissez-le. Pas de compte, pas d'Internet.</p>
+    <p id="savedAt"></p>
+    <p class="msg" id="backupMsg" hidden></p>
+    <div class="stack">
+      <button type="button" class="open" id="share">Envoyer une copie (WhatsApp, Drive…)</button>
+      <button type="button" class="delete" id="restore">Restaurer mes données</button>
+    </div>
+  </section>
 </div>
 <nav class="tabs">
   <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Équipage</a>
@@ -121,13 +140,33 @@
           return;
         }
         store(load().filter(function (x) { return x.id !== r.id; }));
+        Backup.save();
         render();
       });
       el.appendChild(card);
     });
   }
 
+  function renderBackup() {
+    var at = Backup.lastSaved();
+    document.getElementById('savedAt').innerHTML = Backup.inApp
+      ? 'Dernière copie : <b>' + (at || 'pas encore') + '</b>'
+      : 'La copie automatique se fait seulement dans l\'application.';
+  }
+  document.getElementById('share').addEventListener('click', Backup.share);
+  document.getElementById('restore').addEventListener('click', function () {
+    Backup.restore(function (r) {
+      render();
+      renderBackup();
+      var msg = document.getElementById('backupMsg');
+      msg.textContent = Backup.message(r);
+      msg.className = 'msg' + (r.error ? ' bad' : '');
+      msg.hidden = false;
+    });
+  });
+
   render();
+  renderBackup();
 })();
 </script>
 </body>

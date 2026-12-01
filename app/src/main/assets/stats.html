@@ -63,6 +63,7 @@
 </style>
 <link rel="stylesheet" href="nav.css">
 <script src="core.js"></script>
+<script src="backup.js"></script>
 <link rel="stylesheet" href="boat.css">
 <link rel="stylesheet" href="suggest.css">
 <script src="suggest.js"></script>
@@ -208,6 +209,7 @@
       if (!name) return;
       var r = Core.renameLines(load(), kind, key, name);
       localStorage.setItem(SORTIES, JSON.stringify(r.list));
+      Backup.save();
       var newKey = Core.nameKey(name);
       history.replaceState(null, '', '#' + kind + '/' + encodeURIComponent(newKey));
       renderDetail(kind, newKey, r.count + ' ligne' + (r.count > 1 ? 's' : '') + ' renommée' + (r.count > 1 ? 's' : '') + ' en « ' + name + ' ».');
