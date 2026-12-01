@@ -3,6 +3,21 @@
 All notable changes to Barkou are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Each release on GitHub has the APK attached.
 
+## [1.5.0] - 2026-12-01
+
+Installs over 1.4.x and keeps the saved trips.
+
+### Added
+- **Amara** field on each fish line: boxes used to fill up the other boxes, which are not paid.
+  300 boxes with 60 amara at 200 DH count as (300 − 60) × 200 = 48 000 DH.
+- Each fish line shows the amount with amara and, smaller, without amara.
+- Historique shows the number of amara boxes and the amount without amara under a trip's fish total.
+
+### Changed
+- The fish total, the amount shared between Patron, Bahria and Gazoil, and the stats use the amount
+  with amara. Stats count only the paid boxes.
+- Trips saved before 1.5.0 have no amara and keep the same totals.
+
 ## [1.4.1] - 2026-12-01
 
 ### Fixed
@@ -81,6 +96,7 @@ First version, as Tarif Ibn Malek.
 - "Gâteau des parts" chart showing the selected share against the whole catch.
 - Works offline and remembers the last amount and number of parts.
 
+[1.5.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.5.0
 [1.4.1]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.4.1
 [1.4.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.3.0
