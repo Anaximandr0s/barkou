@@ -94,7 +94,8 @@
                  ['y1', '1 an', 'la dernière année'], ['all', 'Tout', 'depuis le début']];
   var $ = function (id) { return document.getElementById(id); };
   var view = $('view'), fmt = Core.formatMoney, fmtDate = Core.formatDate;
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  // also escapes quotes: names go into data- attributes
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/"/g, '&quot;'); }
   function boxes(n) { return fmt(n).replace(/,00$/, ''); }
 
   function load() { try { return JSON.parse(localStorage.getItem(SORTIES)) || []; } catch (e) { return []; } }
