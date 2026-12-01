@@ -10,8 +10,8 @@ android {
         applicationId = "ma.ibnmalek.tarif"
         minSdk = 21
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.4.1"
+        versionCode = 7
+        versionName = "1.5.0"
     }
 
     // Every release must use the same key, or Android refuses the update and users must uninstall (losing saved trips).
