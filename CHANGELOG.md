@@ -3,6 +3,27 @@
 All notable changes to Barkou are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 Each release on GitHub has the APK attached.
 
+## [1.4.0] - 2026-12-01
+
+Installs over 1.3.0 and keeps the saved trips.
+
+### Added
+- **Stats** tab: fish sold, expenses, amount shared and Patron / Bahria / Gazoil totals for the last
+  month, 6 months, year or all time.
+- Spending per expense type and income per fish type. Tap a type to list the trips it was entered in,
+  and tap a trip to open it.
+- Expense and fish names already used are suggested while typing; a close spelling ("gasoil") is
+  offered as the known name ("Gazoil"). Choosing an expense shows the last amount paid for it.
+- Names that differ only by case, accents or a final s ("Taxe", "taxes") count as one type in the stats.
+  A type can be renamed in all trips, which also merges two spellings.
+- Backup: every save writes `Documents/Barkou/barkou-sauvegarde.json`, which stays on the phone
+  after the app is uninstalled. "Restaurer mes données" (welcome screen and Historique) reads it back.
+  "Envoyer une copie" sends it with WhatsApp, Drive or another app.
+
+### Changed
+- The bottom menu has four tabs: Équipage, Sortie, Historique, Stats.
+- On Android 6 to 9 the app asks once for storage access, to write the backup file.
+
 ## [1.3.0] - 2026-11-29
 
 The app is renamed from Tarif Ibn Malek to Barkou and can be used by any boat.
@@ -54,6 +75,7 @@ First version, as Tarif Ibn Malek.
 - "Gâteau des parts" chart showing the selected share against the whole catch.
 - Works offline and remembers the last amount and number of parts.
 
+[1.4.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.4.0
 [1.3.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.3.0
 [1.2.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Anaximandr0s/barkou/releases/tag/v1.1.0
